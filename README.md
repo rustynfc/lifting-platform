@@ -13,10 +13,11 @@ sweeps.
 | Path | Content |
 |---|---|
 | `hardware/print/3mf/`, `hardware/print/stl/` | printed parts, already in print orientation |
-| `hardware/print/step/` | the same parts as STEP solids in assembly position, for editing in any CAD program |
-| `hardware/cad/lifting_platform.py` | parametric model: all dimensions, writes the SolidCraft scripts and exports `print/` |
-| `hardware/cad/scripts/` | generated [SolidCraft](https://solidcraft.io) command scripts, one per part plus `assembly.json` |
-| `hardware/cad/sc.py` | small helper that turns Python profiles into SolidCraft commands |
+| `hardware/print/step/` | the same parts as STEP solids in assembly position, plus the whole assembly |
+| `hardware/cad/designs/` | [SolidCraft](https://solidcraft.io) designs to open in the app: one per part and the assembly `lifting_platform.json` |
+| `hardware/cad/lifting_platform.py` | parametric model: all dimensions; writes the build scripts, designs and print files |
+| `hardware/cad/scripts/` | generated SolidCraft command scripts the designs are built from |
+| `hardware/cad/sc.py` | small helper that turns Python into SolidCraft commands |
 | `proto/lifting_platform.proto` | protocol definition, the single source for firmware and Python |
 | `firmware/` | Rust + Embassy firmware for the ESP32-C3 SuperMini, no heap |
 | `python/` | Python package `lifting_platform` (pyserial + protobuf) with CLI |
@@ -266,33 +267,44 @@ rerun `python lifting_platform.py`.
 ## CAD model
 
 The parts are modelled with [SolidCraft](https://solidcraft.io), an open-source parametric CAD
-program with a headless command line (`solidcraft-cli`). `hardware/cad/lifting_platform.py` holds
-every dimension and writes one SolidCraft command script per part (sketches, extrusions, booleans,
-chamfers) into `hardware/cad/scripts/`; it needs only the Python standard library (Pillow is
-optional, for the parts sheet).
+program with a headless command line (`solidcraft-cli`).
+
+**Open in the app:** `hardware/cad/designs/lifting_platform.json` is the assembly. It links the ten
+part designs next to it (it does not copy them) and relates them with joints:
+
+- the base is grounded; columns, motor and PCB are rigid on it
+- the platform slides on the joint **Lift** (0 to 60 mm), the racks are rigid on the platform
+- shaft, pinions and coupling turn together on the joint **Drive**
+- a rack-and-pinion link couples Drive and Lift (pitch radius 12 mm), so turning the shaft or
+  dragging the platform moves the whole mechanism
+- bottom cover, carrier plate and shaft retainer sit on slider joints along the way they are
+  inserted, so they can be pulled out in the app
+
+Each part design (`01_base.json` ... `10_shaft_retainer.json`) has a readable feature timeline
+(boxes, fillets, chamfers, mirrors and patterns; sketches only where a profile needs one). The
+designs are plain JSON, so they diff well in Git; the app rebuilds them on opening.
+
+**Regenerate:** `hardware/cad/lifting_platform.py` holds every dimension. It writes the SolidCraft
+command scripts (`scripts/`), runs them to save the designs and exports the print files. It
+needs only the Python standard library (Pillow is optional, for the parts sheet).
 
 ```
 cd hardware/cad
 python lifting_platform.py --scripts-only     # only the SolidCraft scripts
-python lifting_platform.py                    # + STEP/STL/3MF in ../print (needs solidcraft-cli)
-python lifting_platform.py --check --images   # + interference check and pictures in ../images
+python lifting_platform.py                    # + designs/, STEP/STL/3MF in ../print (needs solidcraft-cli)
+python lifting_platform.py --check --images   # + collision check and pictures in ../images
 ```
-
-The JSON files are command scripts, not design files, so the SolidCraft app cannot open them
-directly. `python lifting_platform.py --designs` saves every part and the assembly as a design file
-(`hardware/cad/designs/*.sc`, with the full feature timeline) that the app opens like any other design;
-for a single part: `solidcraft-cli run scripts/01_base.json --save 01_base.sc`.
 
 `solidcraft-cli` is part of every SolidCraft download (Windows, macOS, Linux); the script finds it
 on the `PATH` or through the `SOLIDCRAFT_CLI` environment variable. Every part is modelled in its
-assembly position, so the STEP files fit together directly; a marked print face lays each part into
-its print orientation for the STL/3MF export. A single part can be built, measured or viewed on its
-own, e.g. `solidcraft-cli run scripts/03_platform.json --out platform.step`.
+assembly position (repeated parts once), so the STEP files fit together directly; a marked print
+face lays each part into its print orientation for the STL/3MF export.
 
-`--check` builds the complete assembly with the platform at the bottom, in the middle and at the
-top and lets SolidCraft compute the exact overlap of every pair of parts. The pinions are turned so
-that they mesh with the racks, so the check also covers the gear mesh: it must report
-0 interferences.
+`--check` turns the Drive joint over the full stroke in 145 steps and lets SolidCraft check every
+pair of parts for collisions at each step (the rack-and-pinion link moves the platform along), and
+computes the exact overlap of all parts at the bottom, middle and top position. It must report no
+collision. Parts that rest on each other by design (platform on the cup floors, racks in the
+platform, carrier plate on the deck) are listed separately.
 
 ## License
 

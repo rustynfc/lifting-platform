@@ -1,0 +1,83 @@
+{
+  "format": "solidcraft/75",
+  "name": "10_shaft_retainer",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Slide",
+      "suppressed": false,
+      "body_names": [
+        "Shaft retainer"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [-80.4, 0.0, -47.925],
+      "length": "2.8",
+      "width": "20",
+      "height": "75.05",
+      "operation": "new_body",
+      "centred": true
+    },
+    {
+      "id": 2,
+      "name": "Lead-in chamfer",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "edge_refs": [
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-81.80000000000001, -10.0, -85.44999999999999],
+          "max": [-79.00000000000001, 10.0, -10.399999999999991]
+        },
+        {
+          "dir": [-1.0, 0.0, 0.0],
+          "min": [-81.80000000000001, -10.0, -85.44999999999999],
+          "max": [-79.00000000000001, 10.0, -10.399999999999991]
+        }
+      ],
+      "edge_names": [
+        "F1:-y|F1:-z",
+        "F1:+y|F1:-z"
+      ],
+      "type": "chamfer",
+      "edges": [
+        [-80.4, -10.0, -85.45],
+        [-80.4, 10.0, -85.45]
+      ],
+      "distance": "1.5",
+      "body": "Shaft retainer"
+    }
+  ],
+  "next_id": 3,
+  "next_component_color_index": 0,
+  "print_faces": {
+    "Shaft retainer": {
+      "body": "Shaft retainer",
+      "origin_feature": 1,
+      "name": "F1:+x",
+      "point": [-79.00000000000001, 0.0, 0.0],
+      "certificate": {
+        "kind": "box",
+        "axis": 0,
+        "high": true
+      }
+    }
+  },
+  "appearances": {
+    "bodies": {
+      "Shaft retainer": {
+        "name": "Custom",
+        "color": [175, 169, 236],
+        "opacity": 1.0
+      }
+    }
+  }
+}

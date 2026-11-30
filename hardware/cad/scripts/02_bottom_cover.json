@@ -1,9 +1,7 @@
 {"commands": [
-  {"command": "sketch.create", "params": {"plane": {"origin": [-86.0, 0.0, 0.0], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}, "name": "Sk1"}},
-  {"command": "sketch.line", "params": {"points": [[-70.25, -88.0], [70.25, -88.0], [71.75, -86.5], [71.75, -85.5], [-71.75, -85.5], [-71.75, -86.5], [-70.25, -88.0]]}},
-  {"command": "sketch.finish", "params": {}},
-  {"command": "solid.extrude", "params": {"sketch": "Sk1", "distance": 202.75, "operation": "new", "name": "F2", "body_name": "Cover"}},
-  {"command": "sketch.create", "params": {"plane": {"origin": [0.0, 0.0, -89.0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "name": "Sk3"}},
+  {"command": "solid.box", "params": {"length": 202.75, "width": 143.5, "height": 2.5, "center": [15.375, 0.0, -86.75], "name": "Plate", "operation": "new", "body_name": "Bottom cover"}},
+  {"command": "solid.chamfer", "params": {"edges": [[15.875, -71.75, -88.0], [15.875, 71.75, -88.0]], "distance": 1.5, "name": "Dovetail flanks", "body": "Bottom cover"}},
+  {"command": "sketch.create", "params": {"plane": "XY", "offset": -89.0, "name": "Rounded end sketch"}},
   {"command": "sketch.line", "params": {"points": [[-77.0, -75.0], [112.0, -75.0]]}},
   {"command": "sketch.arc.center_point", "params": {"center": [112.0, -67.0], "start": [112.0, -75.0], "end": [120.0, -67.0]}},
   {"command": "sketch.line", "params": {"points": [[120.0, -67.0], [120.0, 67.0]]}},
@@ -13,11 +11,9 @@
   {"command": "sketch.line", "params": {"points": [[-85.0, 67.0], [-85.0, -67.0]]}},
   {"command": "sketch.arc.center_point", "params": {"center": [-77.0, -67.0], "start": [-85.0, -67.0], "end": [-77.0, -75.0]}},
   {"command": "sketch.finish", "params": {}},
-  {"command": "solid.extrude", "params": {"sketch": "Sk3", "distance": 4.5, "operation": "intersect", "name": "F4", "targets": ["Cover"]}},
-  {"command": "sketch.create", "params": {"plane": {"origin": [0.0, 0.0, -89.0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "name": "Sk5"}},
-  {"command": "sketch.circle.center", "params": {"center": [-72.0, 0.0], "diameter": 16.0}},
-  {"command": "sketch.finish", "params": {}},
-  {"command": "solid.extrude", "params": {"sketch": "Sk5", "distance": 4.5, "operation": "cut", "name": "F6", "targets": ["Cover"]}},
-  {"command": "solid.chamfer", "params": {"edges": [[116.75, 0.0, -85.5]], "distance": 1.2, "name": "Ch7", "body": "Cover"}},
-  {"command": "body.print_face", "params": {"body": "Cover", "point": [0.0, 30.0, -88.0]}}
+  {"command": "solid.extrude", "params": {"sketch": "Rounded end sketch", "distance": 4.5, "name": "Rounded end", "operation": "intersect", "targets": ["Bottom cover"]}},
+  {"command": "solid.cylinder", "params": {"diameter": 16.0, "height": 4.5, "base": [-72.0, 0.0, -89.0], "axis": "Z", "name": "Finger hole", "operation": "cut", "targets": ["Bottom cover"]}},
+  {"command": "solid.chamfer", "params": {"edges": [[116.75, 0.0, -85.5]], "distance": 1.2, "name": "Lead-in chamfer", "body": "Bottom cover"}},
+  {"command": "body.print_face", "params": {"body": "Bottom cover", "point": [0.0, 30.0, -88.0]}},
+  {"command": "appearance.assign", "params": {"bodies": ["Bottom cover"], "color": "#8f8d86"}}
 ]}

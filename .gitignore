@@ -13,8 +13,8 @@ dist/
 # generated from proto/lifting_platform.proto
 python/src/lifting_platform/lifting_platform_pb2.py
 
-# SolidCraft design files (generated with lifting_platform.py --designs)
-hardware/cad/designs/
+# temporary build scripts
+hardware/cad/scripts/.tmp_*
 
 # editors / OS
 .vscode/

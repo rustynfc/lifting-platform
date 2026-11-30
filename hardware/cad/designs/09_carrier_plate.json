@@ -1,0 +1,451 @@
+{
+  "format": "solidcraft/75",
+  "name": "09_carrier_plate",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Plate",
+      "suppressed": false,
+      "body_names": [
+        "Carrier plate"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [0.0, 0.0, 1.5],
+      "length": "94",
+      "width": "150",
+      "height": "3",
+      "operation": "new_body",
+      "centred": true
+    },
+    {
+      "id": 2,
+      "name": "Corner radius",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, 0.0],
+          "max": [47.0, 75.0, 3.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, 0.0],
+          "max": [47.0, 75.0, 3.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, 0.0],
+          "max": [47.0, 75.0, 3.0]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, 0.0],
+          "max": [47.0, 75.0, 3.0]
+        }
+      ],
+      "edge_names": [
+        "F1:-x|F1:-y",
+        "F1:+y|F1:-x",
+        "F1:+x|F1:-y",
+        "F1:+x|F1:+y"
+      ],
+      "type": "fillet",
+      "edges": [
+        [-47.0, -75.0, 1.5],
+        [-47.0, 75.0, 1.5],
+        [47.0, -75.0, 1.5],
+        [47.0, 75.0, 1.5]
+      ],
+      "radius": "8",
+      "body": "Carrier plate",
+      "turn": "auto"
+    },
+    {
+      "id": 3,
+      "name": "Finger notch",
+      "suppressed": false,
+      "param_names": [
+        "d5",
+        "d6"
+      ],
+      "participants": [
+        "Carrier plate"
+      ],
+      "type": "cylinder",
+      "base": [0.0, -75.0, -1.0],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(12 mm) / 2",
+      "height": "5",
+      "operation": "cut"
+    },
+    {
+      "id": 4,
+      "name": "Finger notch (back)",
+      "suppressed": false,
+      "type": "mirror",
+      "features": [3],
+      "plane": {
+        "type": "origin",
+        "name": "XZ"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Rail sketch",
+      "suppressed": false,
+      "param_names": [
+        "d7"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "XZ"
+        },
+        "distance": "-74"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [37.2, -0.5],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [42.8, -0.5],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [42.8, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [45.3, 2.5],
+            "fixed": false
+          },
+          {
+            "id": "l4.end",
+            "pos": [45.3, 3.8],
+            "fixed": false
+          },
+          {
+            "id": "l5.end",
+            "pos": [34.7, 3.8],
+            "fixed": false
+          },
+          {
+            "id": "l6.end",
+            "pos": [34.7, 2.5],
+            "fixed": false
+          },
+          {
+            "id": "l7.end",
+            "pos": [37.2, 0.0],
+            "fixed": false
+          },
+          {
+            "id": "l8.end",
+            "pos": [37.2, -0.5],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 3,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "l5",
+            "type": "line",
+            "a": 5,
+            "b": 6,
+            "construction": false
+          },
+          {
+            "id": "l6",
+            "type": "line",
+            "a": 6,
+            "b": 7,
+            "construction": false
+          },
+          {
+            "id": "l7",
+            "type": "line",
+            "a": 7,
+            "b": 8,
+            "construction": false
+          },
+          {
+            "id": "l8",
+            "type": "line",
+            "a": 8,
+            "b": 9,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "l": 8
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Rail",
+      "suppressed": false,
+      "param_names": [
+        "d8"
+      ],
+      "type": "extrude",
+      "sketch": 5,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "148",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "join",
+      "targets": [
+        "Carrier plate"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Rail (left)",
+      "suppressed": false,
+      "type": "mirror",
+      "features": [6],
+      "plane": {
+        "type": "origin",
+        "name": "YZ"
+      }
+    },
+    {
+      "id": 8,
+      "name": "Rail end chamfer",
+      "suppressed": false,
+      "param_names": [
+        "d9"
+      ],
+      "edge_refs": [
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, -1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [-0.7071067811865475, 0.0, -0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [-0.7071067811865475, 0.0, 0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, -1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [-0.7071067811865475, 0.0, -0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [-0.7071067811865475, 0.0, 0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [-1.0, 0.0, 0.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, -1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.7071067811865475, 0.0, 0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.7071067811865475, 0.0, -0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [-1.0, 0.0, 0.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, 1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.0, 0.0, -1.0],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.7071067811865475, 0.0, 0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        },
+        {
+          "dir": [0.7071067811865475, 0.0, -0.7071067811865476],
+          "min": [-47.0, -75.0, -3.8],
+          "max": [47.0, 75.0, 3.0000000000000004]
+        }
+      ],
+      "edge_names": [
+        "F6:side:l5@F7.1|F6:start@F7.1",
+        "F6:side:l4@F7.1|F6:start@F7.1",
+        "F6:side:l6@F7.1|F6:start@F7.1",
+        "F6:side:l3@F7.1|F6:start@F7.1",
+        "F6:side:l7@F7.1|F6:start@F7.1",
+        "F6:side:l5@F7.1|F6:top@F7.1",
+        "F6:side:l4@F7.1|F6:top@F7.1",
+        "F6:side:l6@F7.1|F6:top@F7.1",
+        "F6:side:l3@F7.1|F6:top@F7.1",
+        "F6:side:l7@F7.1|F6:top@F7.1",
+        "F6:side:l5|F6:start",
+        "F6:side:l6|F6:start",
+        "F6:side:l4|F6:start",
+        "F6:side:l7|F6:start",
+        "F6:side:l3|F6:start",
+        "F6:side:l5|F6:top",
+        "F6:side:l6|F6:top",
+        "F6:side:l4|F6:top",
+        "F6:side:l7|F6:top",
+        "F6:side:l3|F6:top"
+      ],
+      "type": "chamfer",
+      "edges": [
+        [-40.0, -74.0, -3.8],
+        [-45.3, -74.0, -3.15],
+        [-34.7, -74.0, -3.15],
+        [-44.05, -74.0, -1.25],
+        [-35.95, -74.0, -1.25],
+        [-40.0, 74.0, -3.8],
+        [-45.3, 74.0, -3.15],
+        [-34.7, 74.0, -3.15],
+        [-44.05, 74.0, -1.25],
+        [-35.95, 74.0, -1.25],
+        [40.0, -74.0, -3.8],
+        [34.7, -74.0, -3.15],
+        [45.3, -74.0, -3.15],
+        [35.95, -74.0, -1.25],
+        [44.05, -74.0, -1.25],
+        [40.0, 74.0, -3.8],
+        [34.7, 74.0, -3.15],
+        [45.3, 74.0, -3.15],
+        [35.95, 74.0, -1.25],
+        [44.05, 74.0, -1.25]
+      ],
+      "distance": "0.8",
+      "body": "Carrier plate",
+      "tangent_chain": false
+    }
+  ],
+  "next_id": 9,
+  "next_component_color_index": 0,
+  "print_faces": {
+    "Carrier plate": {
+      "body": "Carrier plate",
+      "origin_feature": 1,
+      "name": "F1:+z",
+      "point": [0.0, 0.0, 3.0],
+      "certificate": {
+        "kind": "box",
+        "axis": 2,
+        "high": true
+      }
+    }
+  },
+  "appearances": {
+    "bodies": {
+      "Carrier plate": {
+        "name": "Custom",
+        "color": [245, 196, 179],
+        "opacity": 1.0
+      }
+    }
+  }
+}

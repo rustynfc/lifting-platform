@@ -1,0 +1,244 @@
+{
+  "format": "solidcraft/75",
+  "name": "08_coupling",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Coupling",
+      "suppressed": false,
+      "body_names": [
+        "Coupling"
+      ],
+      "param_names": [
+        "d1",
+        "d2"
+      ],
+      "type": "cylinder",
+      "base": [75.5, 0.0, -20.0],
+      "axis": [1.0, 0.0, 0.0],
+      "radius": "(14 mm) / 2",
+      "height": "18",
+      "operation": "new_body"
+    },
+    {
+      "id": 2,
+      "name": "Shaft bore sketch",
+      "suppressed": false,
+      "param_names": [
+        "d3"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "YZ"
+        },
+        "distance": "74.5"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "a1.center",
+            "pos": [0.0, -20.0],
+            "fixed": false
+          },
+          {
+            "id": "a1.start",
+            "pos": [2.701851, -23.15],
+            "fixed": false
+          },
+          {
+            "id": "a1.end",
+            "pos": [-2.701851, -23.15],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "a1",
+            "type": "arc",
+            "c": 1,
+            "a": 2,
+            "b": 3,
+            "construction": false
+          },
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 3,
+            "b": 2,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "a": 1,
+          "l": 1
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Shaft bore",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "type": "extrude",
+      "sketch": 2,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "10.5",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "cut",
+      "targets": [
+        "Coupling"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Motor bore sketch",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "YZ"
+        },
+        "distance": "86.5"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [1.6, -22.04939],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [1.6, -17.95061],
+            "fixed": false
+          },
+          {
+            "id": "a1.center",
+            "pos": [0.0, -20.0],
+            "fixed": false
+          },
+          {
+            "id": "a1.end",
+            "pos": [-1.6000000000000003, -17.95061],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [-1.6, -22.04939],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "a1",
+            "type": "arc",
+            "c": 3,
+            "a": 2,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "a2",
+            "type": "arc",
+            "c": 3,
+            "a": 5,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "a": 2,
+          "l": 2
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Motor bore",
+      "suppressed": false,
+      "param_names": [
+        "d6"
+      ],
+      "type": "extrude",
+      "sketch": 4,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "8",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "cut",
+      "targets": [
+        "Coupling"
+      ]
+    }
+  ],
+  "next_id": 6,
+  "next_component_color_index": 0,
+  "print_faces": {
+    "Coupling": {
+      "body": "Coupling",
+      "origin_feature": 1,
+      "name": "F1:bottom",
+      "point": [75.5, 0.0, -20.0],
+      "certificate": {
+        "kind": "cylinder_cap",
+        "high": false
+      }
+    }
+  },
+  "appearances": {
+    "bodies": {
+      "Coupling": {
+        "name": "Custom",
+        "color": [250, 199, 117],
+        "opacity": 1.0
+      }
+    }
+  }
+}

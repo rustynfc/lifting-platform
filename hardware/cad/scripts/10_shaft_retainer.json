@@ -1,7 +1,6 @@
 {"commands": [
-  {"command": "sketch.create", "params": {"plane": {"origin": [-81.8, 0.0, 0.0], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}, "name": "Sk1"}},
-  {"command": "sketch.line", "params": {"points": [[-8.5, -85.45], [8.5, -85.45], [10.0, -83.95], [10.0, -10.4], [-10.0, -10.4], [-10.0, -83.95], [-8.5, -85.45]]}},
-  {"command": "sketch.finish", "params": {}},
-  {"command": "solid.extrude", "params": {"sketch": "Sk1", "distance": 2.8, "operation": "new", "name": "F2", "body_name": "Retainer"}},
-  {"command": "body.print_face", "params": {"body": "Retainer", "point": [-79.0, 0.0, -47.925]}}
+  {"command": "solid.box", "params": {"length": 2.8, "width": 20.0, "height": 75.05, "center": [-80.4, 0.0, -47.925], "name": "Slide", "operation": "new", "body_name": "Shaft retainer"}},
+  {"command": "solid.chamfer", "params": {"edges": [[-80.4, -10.0, -85.45], [-80.4, 10.0, -85.45]], "distance": 1.5, "name": "Lead-in chamfer", "body": "Shaft retainer"}},
+  {"command": "body.print_face", "params": {"body": "Shaft retainer", "point": [-79.0, 0.0, -47.925]}},
+  {"command": "appearance.assign", "params": {"bodies": ["Shaft retainer"], "color": "#afa9ec"}}
 ]}

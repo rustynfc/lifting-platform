@@ -1,0 +1,300 @@
+{
+  "format": "solidcraft/75",
+  "name": "02_bottom_cover",
+  "units": "mm",
+  "params": [],
+  "features": [
+    {
+      "id": 1,
+      "name": "Plate",
+      "suppressed": false,
+      "body_names": [
+        "Bottom cover"
+      ],
+      "param_names": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "type": "box",
+      "corner": [15.375, 0.0, -86.75],
+      "length": "202.75",
+      "width": "143.5",
+      "height": "2.5",
+      "operation": "new_body",
+      "centred": true
+    },
+    {
+      "id": 2,
+      "name": "Dovetail flanks",
+      "suppressed": false,
+      "param_names": [
+        "d4"
+      ],
+      "edge_refs": [
+        {
+          "dir": [1.0, 0.0, 0.0],
+          "min": [-86.0, -71.75, -88.0],
+          "max": [116.75, 71.75, -85.5]
+        },
+        {
+          "dir": [-1.0, 0.0, 0.0],
+          "min": [-86.0, -71.75, -88.0],
+          "max": [116.75, 71.75, -85.5]
+        }
+      ],
+      "edge_names": [
+        "F1:-y|F1:-z",
+        "F1:+y|F1:-z"
+      ],
+      "type": "chamfer",
+      "edges": [
+        [15.875, -71.75, -88.0],
+        [15.875, 71.75, -88.0]
+      ],
+      "distance": "1.5",
+      "body": "Bottom cover"
+    },
+    {
+      "id": 3,
+      "name": "Rounded end sketch",
+      "suppressed": false,
+      "param_names": [
+        "d5"
+      ],
+      "type": "sketch",
+      "plane": {
+        "type": "offset",
+        "base": {
+          "type": "origin",
+          "name": "XY"
+        },
+        "distance": "-89"
+      },
+      "sketch": {
+        "points": [
+          {
+            "id": "origin",
+            "pos": [0.0, 0.0],
+            "fixed": true
+          },
+          {
+            "id": "l1.start",
+            "pos": [-77.0, -75.0],
+            "fixed": false
+          },
+          {
+            "id": "l1.end",
+            "pos": [112.0, -75.0],
+            "fixed": false
+          },
+          {
+            "id": "a1.center",
+            "pos": [112.0, -67.0],
+            "fixed": false
+          },
+          {
+            "id": "a1.end",
+            "pos": [120.0, -67.0],
+            "fixed": false
+          },
+          {
+            "id": "l2.end",
+            "pos": [120.0, 67.0],
+            "fixed": false
+          },
+          {
+            "id": "a2.center",
+            "pos": [112.0, 67.0],
+            "fixed": false
+          },
+          {
+            "id": "a2.end",
+            "pos": [112.0, 75.0],
+            "fixed": false
+          },
+          {
+            "id": "l3.end",
+            "pos": [-77.0, 75.0],
+            "fixed": false
+          },
+          {
+            "id": "a3.center",
+            "pos": [-77.0, 67.0],
+            "fixed": false
+          },
+          {
+            "id": "a3.end",
+            "pos": [-85.0, 67.0],
+            "fixed": false
+          },
+          {
+            "id": "l4.end",
+            "pos": [-85.0, -67.0],
+            "fixed": false
+          },
+          {
+            "id": "a4.center",
+            "pos": [-77.0, -67.0],
+            "fixed": false
+          }
+        ],
+        "curves": [
+          {
+            "id": "l1",
+            "type": "line",
+            "a": 1,
+            "b": 2,
+            "construction": false
+          },
+          {
+            "id": "a1",
+            "type": "arc",
+            "c": 3,
+            "a": 2,
+            "b": 4,
+            "construction": false
+          },
+          {
+            "id": "l2",
+            "type": "line",
+            "a": 4,
+            "b": 5,
+            "construction": false
+          },
+          {
+            "id": "a2",
+            "type": "arc",
+            "c": 6,
+            "a": 5,
+            "b": 7,
+            "construction": false
+          },
+          {
+            "id": "l3",
+            "type": "line",
+            "a": 7,
+            "b": 8,
+            "construction": false
+          },
+          {
+            "id": "a3",
+            "type": "arc",
+            "c": 9,
+            "a": 8,
+            "b": 10,
+            "construction": false
+          },
+          {
+            "id": "l4",
+            "type": "line",
+            "a": 10,
+            "b": 11,
+            "construction": false
+          },
+          {
+            "id": "a4",
+            "type": "arc",
+            "c": 12,
+            "a": 11,
+            "b": 1,
+            "construction": false
+          }
+        ],
+        "constraints": [],
+        "counters": {
+          "a": 4,
+          "l": 4
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Rounded end",
+      "suppressed": false,
+      "param_names": [
+        "d6"
+      ],
+      "type": "extrude",
+      "sketch": 3,
+      "profiles": {
+        "type": "all"
+      },
+      "extent": {
+        "distance": "4.5",
+        "convention": "total_distance",
+        "direction": "positive"
+      },
+      "operation": "intersect",
+      "targets": [
+        "Bottom cover"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Finger hole",
+      "suppressed": false,
+      "param_names": [
+        "d7",
+        "d8"
+      ],
+      "participants": [
+        "Bottom cover"
+      ],
+      "type": "cylinder",
+      "base": [-72.0, 0.0, -89.0],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(16 mm) / 2",
+      "height": "4.5",
+      "operation": "cut"
+    },
+    {
+      "id": 6,
+      "name": "Lead-in chamfer",
+      "suppressed": false,
+      "param_names": [
+        "d9"
+      ],
+      "edge_refs": [
+        {
+          "dir": [0.0, 1.0, 0.0],
+          "min": [-85.0, -71.75, -88.00000000000001],
+          "max": [116.75000000000003, 71.75, -85.49999999999999]
+        }
+      ],
+      "edge_names": [
+        "F1:+x|F1:+z"
+      ],
+      "type": "chamfer",
+      "edges": [
+        [116.75, 0.0, -85.5]
+      ],
+      "distance": "1.2",
+      "body": "Bottom cover"
+    }
+  ],
+  "next_id": 7,
+  "next_component_color_index": 0,
+  "print_faces": {
+    "Bottom cover": {
+      "body": "Bottom cover",
+      "origin_feature": 1,
+      "name": "F1:-z",
+      "point": [0.0, 0.0, -88.0],
+      "certificate": {
+        "kind": "box",
+        "axis": 2,
+        "high": false
+      }
+    }
+  },
+  "appearances": {
+    "bodies": {
+      "Bottom cover": {
+        "name": "Custom",
+        "color": [143, 141, 134],
+        "opacity": 1.0
+      }
+    }
+  }
+}
