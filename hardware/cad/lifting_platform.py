@@ -1,23 +1,33 @@
-"""Lifting Platform - parametric model of all printed parts.
+"""Lifting Platform - parametric model of all printed parts, built with SolidCraft.
 
 SPDX-License-Identifier: CERN-OHL-P-2.0
 
-Usage:  python lifting_platform.py   -> STL and 3MF files in ../print/{stl,3mf}
-Requires only numpy (and meshkit.py in the same folder).
+This script writes one SolidCraft command script per part (scripts/*.json) plus an assembly
+script, and - if `solidcraft-cli` is installed - runs them to export the print files:
 
-Assembly ("device") coordinates: mm, Z up, Z = 0 is the top face of the deck
-plate (where the reader antenna sits), centre of the antenna area at X = Y = 0.
-Front = -Y, back = +Y (USB-C), right = +X (motor).
-Each part is rotated into its print orientation for export.
+    python lifting_platform.py            -> scripts/*.json, ../print/{step,stl,3mf}/*
+    python lifting_platform.py --check    -> additionally builds the assembly and checks interferences
+
+Only the Python standard library is needed; SolidCraft (https://solidcraft.io) does the modelling.
+The JSON scripts can also be run or opened on their own: `solidcraft-cli run scripts/03_platform.json`.
+
+Assembly ("device") coordinates: mm, Z up, Z = 0 is the top face of the deck plate (where the
+reader antenna sits), centre of the antenna area at X = Y = 0. Front = -Y, back = +Y (USB-C),
+right = +X (motor). Every part is modelled in its assembly position; a marked print face lays
+it into its print orientation for STL/3MF export, STEP files keep the assembly position.
 """
 from __future__ import annotations
 
+import argparse
+import json
 import math
 import os
+import shutil
+import subprocess
+import sys
+import tempfile
 
-import numpy as np
-
-import meshkit as mk
+from sc import Path, Script, circle, d_shape, poly, rect, rrect, sq, teardrop, two_flat
 
 # ================================================================== parameters
 STROKE = 60.0             # platform stroke
@@ -30,7 +40,7 @@ X0, X1 = -85.0, 120.0     # outer size X
 Y0, Y1 = -75.0, 75.0      # outer size Y
 WALL = 3.0
 TOP_T = 5.0               # deck plate thickness
-OVL = 0.5                 # overlap between sub-solids (merged by the slicer)
+OVL = 0.5                 # overlap of joined features (avoids coincident faces in booleans)
 
 # Styling
 R_OUT = 8.0               # radius of the vertical outer corners
@@ -148,41 +158,11 @@ assert GROOVE_X - G_WIDE / 2 > CARD_H / 2 + 2.0, "groove cuts into the card pock
 assert PLAT_T - G_DEPTH >= LEDGE_T + 1.0, "platform too thin for the grooves"
 
 
+
 # ===================================================================== helpers
-def prism_z(poly, holes=(), z0=0.0, z1=1.0):
-    return mk.extrude(poly, holes, z0, z1)
-
-
-def prism_x(poly_yz, holes=(), x0=0.0, x1=1.0):
-    """Polygon in (Y, Z), extruded along X."""
-    m = mk.extrude(poly_yz, holes, x0, x1)
-    return m.map([[0, 0, 1], [1, 0, 0], [0, 1, 0]])
-
-
-def prism_y(poly_xz, holes=(), y0=0.0, y1=1.0):
-    """Polygon in (X, Z), extruded along Y."""
-    m = mk.extrude(poly_xz, holes, y0, y1)
-    return m.map([[1, 0, 0], [0, 0, 1], [0, 1, 0]])
-
-
-def box(x0, x1, y0, y1, z0, z1):
-    return prism_z(mk.rect(x0, y0, x1, y1), (), z0, z1)
-
-
-def sq(cx, cy, s):
-    return mk.rect(cx - s / 2, cy - s / 2, cx + s / 2, cy + s / 2)
-
-
-DOWN = (0.0, -1.0)   # print direction "up" for the upside-down printed base = device -Z
-
+DOWN = (0.0, -1.0)   # teardrop tip towards device -Z = print "up" for the upside-down printed base
 COL_XY = [(sx * COL_POS, sy * COL_POS) for sx in (-1, 1) for sy in (-1, 1)]
 SLOT_CLR = 0.5
-
-
-def rack_slot(sx):
-    return mk.rect(sx * RACK_X - RACK_T / 2 - SLOT_CLR, RACK_BACK_Y - SLOT_CLR,
-                   sx * RACK_X + RACK_T / 2 + SLOT_CLR, RACK_TIP_Y + SLOT_CLR)
-
 
 # Rails: cover and PCB slide in from the left, no snap hooks
 COVER_TOP = -H + COVER_T          # top edge of the cover
@@ -197,387 +177,273 @@ PART_X0 = PCB_X0 - 5.5            # left end of the partition and grooves (inser
 PART_Y1 = PCB_Y0 - 0.5            # front groove bottom = back of the partition
 PART_Y0 = PART_Y1 - 2.0
 CABLE_WIN = (80.0, 95.0, -40.0, -30.0)   # cable passage motor -> PCB
+COL_CH = 1.0                      # chamfer on the long edges of the column
+FLANK = (G_WIDE - G_NECK) / 2     # height of the 45° dovetail flank
 
 
-def jaws(face, d, x0, x1, upper=True, lower=True):
-    """C-groove (profile in Y,Z) along X. face = groove bottom (Y), d = +1/-1 direction towards the PCB."""
-    m = mk.Mesh()
-    if lower:
-        m += prism_x(np.array([(face - d * OVL, JAW_Z0), (face + d * JAW, JAW_Z0),
-                               (face + d * JAW, JAW_LO), (face - d * OVL, JAW_LO)]), (), x0, x1)
-    if upper:   # with a 45° chamfer above -> no support needed upside down
-        m += prism_x(np.array([(face - d * OVL, JAW_HI), (face + d * JAW, JAW_HI),
-                               (face + d * JAW, JAW_HI + 1.5),
-                               (face - d * OVL, JAW_HI + 1.5 + JAW + OVL)]), (), x0, x1)
-    return m
+def rack_slot(sx):
+    return rect(sx * RACK_X - RACK_T / 2 - SLOT_CLR, RACK_BACK_Y - SLOT_CLR,
+                sx * RACK_X + RACK_T / 2 + SLOT_CLR, RACK_TIP_Y + SLOT_CLR)
 
 
-def cover_rail(face, d):
-    """Dovetail lip at the bottom + retaining ledge above it on the front/back wall (profile Y,Z)."""
-    lip = np.array([(face - d * OVL, -H), (face + d * LIP, -H), (face - d * OVL, -H + LIP + OVL)])
-    ledge = np.array([(face - d * OVL, LEDGE_Z), (face + d * LIP, LEDGE_Z), (face + d * LIP, LEDGE_Z + 0.5),
-                      (face - d * OVL, LEDGE_Z + 0.5 + LIP + OVL)])
-    return prism_x(lip, (), X0 + R_OUT, IX1 + OVL) + prism_x(ledge, (), X0 + R_OUT, IX1 + OVL)
+def groove_profile(xc, z_top):
+    """Dovetail groove (profile in X, Z) below a surface at z_top, 1 mm overshoot above it."""
+    n, w = G_NECK / 2, G_WIDE / 2
+    return poly([(xc - n, z_top + 1.0), (xc - n, z_top), (xc - w, z_top - FLANK), (xc - w, z_top - G_DEPTH),
+                 (xc + w, z_top - G_DEPTH), (xc + w, z_top - FLANK), (xc + n, z_top), (xc + n, z_top + 1.0)])
 
 
 # ======================================================================== base
-def outline(inset=0.0):
-    """Outline (top view) with rounded corners, optionally offset inwards."""
-    return mk.rrect(X0 + inset, Y0 + inset, X1 - inset, Y1 - inset, R_OUT - inset, seg=12)
+def jaws(s, face, d, x0, x1, upper=True, lower=True):
+    """C-groove (profile in Y, Z) along X. face = groove bottom (Y), d = +1/-1 towards the PCB."""
+    if lower:
+        s.prism_x([poly([(face - d * OVL, JAW_Z0), (face + d * JAW, JAW_Z0),
+                         (face + d * JAW, JAW_LO), (face - d * OVL, JAW_LO)])], x0, x1)
+    if upper:   # with a 45° chamfer above -> no support needed upside down
+        s.prism_x([poly([(face - d * OVL, JAW_HI), (face + d * JAW, JAW_HI), (face + d * JAW, JAW_HI + 1.5),
+                         (face - d * OVL, JAW_HI + 1.5 + JAW + OVL)])], x0, x1)
 
 
-def deck_layers():
-    zs = sorted({-TOP_T, -G_DEPTH, -(G_WIDE - G_NECK) / 2, -CUP_CH, -CH_TOP, 0.0})
-    return list(zip(zs[:-1], zs[1:]))
+def cover_rail(s, face, d):
+    """Dovetail lip at the bottom + retaining ledge above it on the front/back wall (profile Y, Z)."""
+    lip = poly([(face - d * OVL, -H), (face + d * LIP, -H), (face - d * OVL, -H + LIP + OVL)])
+    ledge = poly([(face - d * OVL, LEDGE_Z), (face + d * LIP, LEDGE_Z), (face + d * LIP, LEDGE_Z + 0.5),
+                  (face - d * OVL, LEDGE_Z + 0.5 + LIP + OVL)])
+    s.prism_x([lip], X0 + R_OUT, IX1 + OVL)
+    s.prism_x([ledge], X0 + R_OUT, IX1 + OVL)
 
 
-def groove_w(z):
-    """Groove width at depth -z below the surface (z <= 0); 0 below the groove."""
-    if z < -G_DEPTH + 1e-9:
-        return 0.0
-    fl = (G_WIDE - G_NECK) / 2
-    return G_WIDE if z <= -fl else G_NECK + 2 * (-z)
-
-
-def split_regions(e0, e1, f0, f1, r, cuts, holes, right_notch=None, left_notch=None, n=12):
-    """Rounded rectangle, split into strips by vertical grooves (cuts = [(xa, xb), ...]).
-    Returns [(polygon, holes), ...]; holes are assigned by their centre.
-    right_notch/left_notch: point sequences inserted into the right/left outer edge."""
-    def arc(cx, cy, a0, a1):
-        return [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)),
-                 cy + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
-
-    xs = [e0] + [v for c in cuts for v in c] + [e1]
-    out = []
-    for xl, xr in zip(xs[0::2], xs[1::2]):
-        lr, rr = xl == e0, xr == e1
-        pts = arc(e0 + r, f0 + r, 180, 270) if lr else [(xl, f0)]
-        pts += arc(e1 - r, f0 + r, 270, 360) if rr else [(xr, f0)]
-        if rr and right_notch:
-            pts += right_notch
-        pts += arc(e1 - r, f1 - r, 0, 90) if rr else [(xr, f1)]
-        pts += arc(e0 + r, f1 - r, 90, 180) if lr else [(xl, f1)]
-        if lr and left_notch:
-            pts += left_notch
-        hs = [h for h in holes if xl < np.mean(h[:, 0]) < xr]
-        out.append((np.array(pts), hs))
-    return out
-
-
-def deck_holes(z):
-    ch = max(0.0, z + CUP_CH)        # lead-in chamfer of the cups
-    hs = []
-    for x, y in COL_XY:
-        c = CUP_IN / 2 + ch
-        hs.append(mk.rrect(x - c, y - c, x + c, y + c, 3.3 + ch))
-    return hs + [rack_slot(-1), rack_slot(1)]
-
-
-def groove_cuts(z_rel):
-    w = groove_w(z_rel)
-    return [(xc - w / 2, xc + w / 2) for xc in (-GROOVE_X, GROOVE_X)] if w > 0 else []
-
-
-def deck_regions(z):
-    """Deck plate at height z: outer chamfer on top, cup chamfers, through grooves (open front and back)."""
-    inset = max(0.0, z + CH_TOP)
-    return split_regions(X0 + inset, X1 - inset, Y0 + inset, Y1 - inset, R_OUT - inset,
-                         groove_cuts(z), deck_holes(z))
-
-
-def corner(sx, sy, z0, z1, lower_left=False):
-    """Corner piece: quarter arc outside, square inside (the interior stays rectangular)."""
-    ccx = X0 + R_OUT if sx < 0 else X1 - R_OUT
-    ccy = Y0 + R_OUT if sy < 0 else Y1 - R_OUT
-    ix = IX0 if sx < 0 else IX1
-    iy = IY0 if sy < 0 else IY1
-    a_x = (360.0 if sy < 0 else 0.0) if sx > 0 else 180.0
-    a_y = 90.0 if sy > 0 else 270.0
-    if lower_left:
-        # only the part outside the cover track (|y| >= inner wall), the cover fills the rest
-        a_lim = math.degrees(math.asin((abs(iy) - abs(ccy)) / R_OUT))
-        a_lim = 180.0 - a_lim if sy > 0 else 180.0 + a_lim
-        n = 10
-        pts = [(ccx + R_OUT * math.cos(math.radians(a_y + (a_lim - a_y) * k / n)),
-                ccy + R_OUT * math.sin(math.radians(a_y + (a_lim - a_y) * k / n))) for k in range(n + 1)]
-        pts.append((ccx, iy))
-        return prism_z(np.array(pts), (), z0, z1)
-    n = 12
-    pts = [(ccx + R_OUT * math.cos(math.radians(a_x + (a_y - a_x) * k / n)),
-            ccy + R_OUT * math.sin(math.radians(a_x + (a_y - a_x) * k / n))) for k in range(n + 1)]
-    pts += [(ccx, iy), (ix, iy), (ix, ccy)]
-    return prism_z(np.array(pts), (), z0, z1)
-
-
-def bearing_pair(sx):
+def bearing_pair(s, sx):
     """Two bearing cheeks directly left and right of a pinion, joined into a frame by a web
     below. They guide the pinion axially; the rack runs between them."""
     zt = -TOP_T + OVL
     zb = SHAFT_Z
-    z_bot = SHAFT_Z - R_P - MOD - 4.5          # lower edge of the web, 1 mm below the pinion tip circle
-    prof = np.array([(20.0, zt), (11.0, zb), (11.0, z_bot), (-9.0, z_bot), (-11.0, zb - 11.0),
-                     (-11.0, zb), (-20.0, zt)])
-    hole = [mk.teardrop(0.0, zb, SHAFT_R + 0.25, DOWN)]
+    z_bot = SHAFT_Z - R_P - MOD - 4.5          # lower edge of the web
+    prof = poly([(20.0, zt), (11.0, zb), (11.0, z_bot), (-9.0, z_bot), (-11.0, zb - 11.0),
+                 (-11.0, zb), (-20.0, zt)])
+    hole = teardrop(0.0, zb, SHAFT_R + 0.25, DOWN)
     xc = sx * RACK_X
     x_in0, x_in1 = xc - sx * (PIN_W / 2 + PIN_GAP + CHEEK_T), xc - sx * (PIN_W / 2 + PIN_GAP)
     x_out0, x_out1 = xc + sx * (PIN_W / 2 + PIN_GAP), xc + sx * (PIN_W / 2 + PIN_GAP + CHEEK_T)
-    m = mk.Mesh()
     for a, b in ((x_in0, x_in1), (x_out0, x_out1)):
-        m += prism_x(prof, hole, min(a, b), max(a, b))
+        s.prism_x([prof, hole], min(a, b), max(a, b))
     # web below the pinion (passing in front of the rack, Y >= -9)
     lo, hi = min(x_in0, x_out1), max(x_in0, x_out1)
-    m += box(lo + 0.5, hi - 0.5, -9.0, 11.0, z_bot, z_bot + 3.5)
-    # 45° chamfers to the deck plate, each on the side facing away from the pinion
+    s.box(lo + 0.5, hi - 0.5, -9.0, 11.0, z_bot, z_bot + 3.5)
+    # 45° gussets to the deck plate, each on the side facing away from the pinion
     for face, d in ((x_in0, -sx), (x_out1, sx)):
-        tri = np.array([(face - d * OVL, zt), (face + d * 7.0, zt), (face - d * OVL, zt - 7.0)])
-        m += prism_y(tri, (), -14.0, 14.0)
-    return m
+        s.prism_y([poly([(face - d * OVL, zt), (face + d * 7.0, zt), (face - d * OVL, zt - 7.0)])], -14.0, 14.0)
 
 
-def housing():
-    m = mk.Mesh()
-    # deck plate in layers: outer chamfer, cup lead-in chamfers, dovetail grooves
-    for za, zb in deck_layers():
-        e = 1e-6   # evaluate the layer from inside (grooves/chamfers start exactly at layer boundaries)
-        for (p0, h0), (p1, h1) in zip(deck_regions(za + e), deck_regions(zb - e)):
-            m += mk.loft2(p0, p1, h0, h1, za - (0.01 if za > -TOP_T else 0.0), zb)
+def base(s: Script):
+    B = "Base"
+    zt = -TOP_T + OVL
+    # outer shell: rounded outline from the table up to the deck top, hollowed out below the deck
+    s.prism_z([rrect(X0, Y0, X1, Y1, R_OUT)], -H, 0.0, "new", body=B)
+    s.box(IX0, IX1, IY0, IY1, -H - 1.0, -TOP_T, "cut")
+    s.chamfer([(0.0, Y0, 0.0)], CH_TOP)                                   # top outer edge
+    # cover track: the left wall ends above the cover
+    s.box(X0 - 1.0, IX0, IY0, IY1, -H - 1.0, LEDGE_Z, "cut")
     # reinforcing ribs below the carrier plate grooves
     for xc in (-GROOVE_X, GROOVE_X):
-        m += box(xc - G_RIB_W / 2, xc + G_RIB_W / 2, IY0 - OVL, IY1 + OVL, -TOP_T - G_RIB_H, -TOP_T + OVL)
-    # cups for the bushings: walls, floor (= hard stop), column bosses below
+        s.box(xc - G_RIB_W / 2, xc + G_RIB_W / 2, IY0 - OVL, IY1 + OVL, -TOP_T - G_RIB_H, zt)
+    # cups for the bushings (floor = hard stop) and column bosses below
+    co, ci = CUP_IN / 2 + CUP_WALL, CUP_IN / 2
     for x, y in COL_XY:
-        co, ci = CUP_IN / 2 + CUP_WALL, CUP_IN / 2
-        m += prism_z(mk.rrect(x - co, y - co, x + co, y + co, 3.3 + CUP_WALL),
-                     [mk.rrect(x - ci, y - ci, x + ci, y + ci, 3.3)], CUP_FLOOR_Z - OVL, -TOP_T + OVL)
-        m += prism_z(mk.rrect(x - co, y - co, x + co, y + co, 3.3 + CUP_WALL), [sq(x, y, SOCK_HOLE)],
-                     CUP_FLOOR_Z - CUP_FLOOR, CUP_FLOOR_Z)
-        m += prism_z(sq(x, y, BOSS), [sq(x, y, SOCK_HOLE)], COL_BOT, CUP_FLOOR_Z - CUP_FLOOR + OVL)
-
-    zt = -TOP_T + OVL
-    # walls: straight pieces + rounded corner pieces
+        s.prism_z([rrect(x - co, y - co, x + co, y + co, 3.3 + CUP_WALL)], CUP_FLOOR_Z - CUP_FLOOR, zt)
+        s.prism_z([sq(x, y, BOSS)], COL_BOT, CUP_FLOOR_Z - CUP_FLOOR + OVL)
+    for x, y in COL_XY:
+        s.prism_z([rrect(x - ci, y - ci, x + ci, y + ci, 3.3)], CUP_FLOOR_Z, 1.0, "cut")
+        s.prism_z([sq(x, y, SOCK_HOLE)], COL_BOT - 1.0, CUP_FLOOR_Z + 0.5, "cut")
+    s.chamfer([(x, y - ci, 0.0) for x, y in COL_XY], CUP_CH)               # lead-in of the cups
+    # slots for the racks
+    for sx in (-1, 1):
+        s.prism_z([rack_slot(sx)], -TOP_T - 1.0, 1.0, "cut")
+    # walls: shaft hole (left) and USB-C cut-out (back)
+    s.prism_x([teardrop(0.0, SHAFT_Z, SHAFT_R + 0.25, DOWN)], X0 - 1.0, IX0 + 0.01, "cut")
     usb_c = sum(SUPERMINI_X) / 2
-    usb = mk.rrect(usb_c - USB_W / 2, USB_Z0, usb_c + USB_W / 2, USB_Z1, 2.5)
-    m += prism_y(mk.rect(X0 + R_OUT - OVL, -H, X1 - R_OUT + OVL, zt), (), Y0, IY0)
-    m += prism_y(mk.rect(X0 + R_OUT - OVL, -H, X1 - R_OUT + OVL, zt), [usb], IY1, Y1)
-    m += prism_x(mk.rect(Y0 + R_OUT - OVL, LEDGE_Z, Y1 - R_OUT + OVL, zt),
-                 [mk.teardrop(0.0, SHAFT_Z, SHAFT_R + 0.25, DOWN)], X0, IX0)
-    m += prism_x(mk.rect(Y0 + R_OUT - OVL, -H, Y1 - R_OUT + OVL, zt), (), IX1, X1)
-    for sy in (-1, 1):
-        m += corner(1, sy, -H, zt)                       # right: full height
-        m += corner(-1, sy, LEDGE_Z, zt)                 # left: above the cover track
-        m += corner(-1, sy, -H, LEDGE_Z + OVL, lower_left=True)
+    s.prism_y([rrect(usb_c - USB_W / 2, USB_Z0, usb_c + USB_W / 2, USB_Z1, 2.5)], IY1 - 1.0, Y1 + 1.0, "cut")
     # rails for the bottom cover
-    m += cover_rail(IY0, +1)
-    m += cover_rail(IY1, -1)
-
+    cover_rail(s, IY0, +1)
+    cover_rail(s, IY1, -1)
     # bearing frames (two cheeks each) left and right of the pinions
     for sx in (-1, 1):
-        m += bearing_pair(sx)
-
-    # motor bracket (plate) + 4 ribs
-    mh = [mk.teardrop(0.0, SHAFT_Z, 5.0, DOWN),
-          mk.teardrop(-MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7, DOWN),
-          mk.teardrop(MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7, DOWN)]
-    m += prism_x(mk.rect(-25.0, MOTOR_HOLE_Z - 8.0, 25.0, zt), mh, XM - BRACKET_T, XM)
-    rib = np.array([[XM - BRACKET_T + OVL, zt], [XM - BRACKET_T - 11.0, zt],
-                    [XM - BRACKET_T + OVL, MOTOR_HOLE_Z - 6.0]])
+        bearing_pair(s, sx)
+    # motor bracket (plate with shaft and screw holes) + 4 ribs
+    s.prism_x([rect(-25.0, MOTOR_HOLE_Z - 8.0, 25.0, zt),
+               teardrop(0.0, SHAFT_Z, 5.0, DOWN),
+               teardrop(-MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7, DOWN),
+               teardrop(MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7, DOWN)], XM - BRACKET_T, XM)
+    rib = poly([(XM - BRACKET_T + OVL, zt), (XM - BRACKET_T - 11.0, zt), (XM - BRACKET_T + OVL, MOTOR_HOLE_Z - 6.0)])
     for y in (-25.0, -12.5, 9.5, 22.0):
-        m += prism_y(rib, (), y, y + 3.0)
-
+        s.prism_y([rib], y, y + 3.0)
     # guide for the shaft retainer (inside of the left wall): side rails with lips + upper stop
-    xs0, xs1 = IX0 - OVL, IX0 + SLIDER_SLOT
-    lip = 1.2
+    xs0, xs1, lip = IX0 - OVL, IX0 + SLIDER_SLOT, 1.2
     for sy in (-1, 1):
         y_in, y_out = SLIDER_W / 2 + 0.4, SLIDER_W / 2 + 3.4
         a, b = sorted((sy * y_in, sy * y_out))
-        m += box(xs0, xs1 + lip, a, b, LEDGE_Z, zt)                        # side rail
+        s.box(xs0, xs1 + lip, a, b, LEDGE_Z, zt)                       # side rail
         a, b = sorted((sy * (SLIDER_W / 2 - 2.5), sy * y_in + sy * OVL))
-        m += box(xs1, xs1 + lip, a, b, LEDGE_Z, zt)                        # lip in front of the slide
-    m += box(xs0, xs1 + lip, -(SLIDER_W / 2 + 3.4), SLIDER_W / 2 + 3.4, SLIDER_TOP, zt)  # upper stop
-
+        s.box(xs1, xs1 + lip, a, b, LEDGE_Z, zt)                       # lip in front of the slide
+    s.box(xs0, xs1 + lip, -(SLIDER_W / 2 + 3.4), SLIDER_W / 2 + 3.4, SLIDER_TOP, zt)   # upper stop
     # PCB guide: front partition (with cable passage) + C-grooves front and back
     cx0, cx1, cz0, cz1 = CABLE_WIN
-    m += prism_y(mk.rect(PART_X0, JAW_Z0, IX1 + OVL, zt), [mk.rect(cx0, cz0, cx1, cz1)], PART_Y0, PART_Y1)
-    m += jaws(PART_Y1, +1, PART_X0, IX1 + OVL)
-    m += jaws(IY1, -1, PART_X0, IX1 + OVL, upper=False)
-    m += jaws(IY1, -1, SUPERMINI_X[1] + 1.5, IX1 + OVL, lower=False)
-    return m
+    s.prism_y([rect(PART_X0, JAW_Z0, IX1 + OVL, zt), rect(cx0, cz0, cx1, cz1)], PART_Y0, PART_Y1)
+    jaws(s, PART_Y1, +1, PART_X0, IX1 + OVL)
+    jaws(s, IY1, -1, PART_X0, IX1 + OVL, upper=False)
+    jaws(s, IY1, -1, SUPERMINI_X[1] + 1.5, IX1 + OVL, lower=False)
+    # carrier plate grooves (open front and back) - last, so they cut through everything above
+    for xc in (-GROOVE_X, GROOVE_X):
+        s.prism_y([groove_profile(xc, 0.0)], Y0 - 1.0, Y1 + 1.0, "cut")
+    s.add("body.print_face", body=B, point=[0.0, 0.0, 0.0])               # upside down, deck on the bed
+    return B
 
 
 # ================================================================ bottom cover
-def cover():
+def cover(s: Script):
     """Sliding cover: slides from the left into the dovetail rails, stops against the right wall.
     The left end is flush with the rounded outer contour."""
+    B = "Cover"
     x1 = IX1 - COVER_CLR
-    yb = IY1 - COVER_CLR - LIP          # half width at the bottom (at the chamfer)
+    yb = IY1 - COVER_CLR - LIP          # half width at the bottom (at the 45° flank)
     yt = IY1 - COVER_CLR                # half width at the top
     z0, z1 = -H, COVER_TOP
-    ccx, ccy = X0 + R_OUT, Y1 - R_OUT
-    a0 = math.degrees(math.asin((yb - ccy) / R_OUT))
-    arc_top = [(ccx + R_OUT * math.cos(math.radians(a)), ccy + R_OUT * math.sin(math.radians(a)))
-               for a in np.linspace(180.0 - a0, 180.0, 10)]
-    core = [(x1, -yb), (x1, yb)] + arc_top + [(x, -y) for x, y in reversed(arc_top)]
-    finger = mk.circle(X0 + 13.0, 0.0, 8.0, 48)          # finger hole for pulling the cover out
-    ch = 1.2                                            # chamfer at the front top edge: lifts the retainer slide
-    core_ch = [(x1 - ch, -yb), (x1 - ch, yb)] + core[2:]
-    m = prism_z(np.array(core), [finger], z0, z1 - ch + 0.01)
-    m += mk.loft(np.array(core), np.array(core_ch), [finger], z1 - ch, z1)
-    xs = ccx - math.sqrt(R_OUT ** 2 - (yt - ccy) ** 2)   # chamfer strips end at the outline
-    edge = np.array([(yb - 1.0, z0), (yb, z0), (yt, z0 + LIP), (yt, z1), (yb - 1.0, z1)])
-    m += prism_x(edge, (), xs, x1)
-    m += prism_x(edge * np.array([-1.0, 1.0]), (), xs, x1)
-    return m
+    s.prism_x([poly([(-yb, z0), (yb, z0), (yt, z0 + LIP), (yt, z1), (-yt, z1), (-yt, z0 + LIP)])],
+              X0 - 1.0, x1, "new", body=B)
+    s.prism_z([rrect(X0, Y0, X1, Y1, R_OUT)], z0 - 1.0, z1 + 1.0, "intersect")   # rounded left end
+    s.prism_z([circle(X0 + 13.0, 0.0, 8.0)], z0 - 1.0, z1 + 1.0, "cut")          # finger hole
+    s.chamfer([(x1, 0.0, z1)], 1.2)     # chamfer at the front top edge: lifts the retainer slide
+    s.add("body.print_face", body=B, point=[0.0, 30.0, z0])
+    return B
 
 
 # ==================================================================== platform
-def card_pocket():
+def card_pocket() -> Path:
+    """ID-1 pocket with finger notches, rotated 90°: long card side along Y."""
     hw, hh, r, nr = CARD_W / 2, CARD_H / 2, CARD_R, NOTCH_R
-    pts = []
-
-    def arc(cx, cy, rr, a0, a1, n=10):
-        for i in range(n + 1):
-            a = math.radians(a0 + (a1 - a0) * i / n)
-            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
-
-    arc(hw - r, -hh + r, r, -90, 0)
-    arc(hw, 0.0, nr, -90, 90, 20)
-    arc(hw - r, hh - r, r, 0, 90)
-    arc(-hw + r, hh - r, r, 90, 180)
-    arc(-hw, 0.0, nr, 90, 270, 20)
-    arc(-hw + r, -hh + r, r, 180, 270)
-    p = np.array(pts)
-    return np.stack([-p[:, 1], p[:, 0]], 1)     # rotated 90°: long card side along the insertion direction (Y)
+    p = Path(hw - r, -hh).arc(hw - r, -hh + r, hw, -hh + r)
+    p.line(hw, -nr).arc(hw, 0.0, hw, nr)
+    p.line(hw, hh - r).arc(hw - r, hh - r, hw - r, hh)
+    p.line(-hw + r, hh).arc(-hw + r, hh - r, -hw, hh - r)
+    p.line(-hw, nr).arc(-hw, 0.0, -hw, -nr)
+    p.line(-hw, -hh + r).arc(-hw + r, -hh + r, -hw + r, -hh)
+    return p.mapped(lambda q: (-q[1], q[0]))
 
 
-def plat_regions(z, inset, card_hole):
-    """Platform at height z (above the underside): left/right the side-open slots for the
-    rack heads (45° at the bottom, vertical above), on top the through carrier plate grooves."""
-    e = PLAT - inset
-    hw = RACK_BACK / 2 + min(z, RACK_HEAD) + DOVE_CLR
-    x_in = RACK_X - RACK_T / 2 - 0.2                # groove end = inner stop
-    yc = RACK_YC
-    right = [(e, yc - hw), (x_in, yc - hw), (x_in, yc + hw), (e, yc + hw)]
-    left = [(-e, yc + hw), (-x_in, yc + hw), (-x_in, yc - hw), (-e, yc - hw)]
-    holes = [sq(x, y, BUSH_HOLE) for x, y in COL_XY] + [card_hole]
-    return split_regions(-e, e, -e, e, 4.0 - inset, groove_cuts(z - PLAT_T), holes,
-                         right_notch=right, left_notch=left, n=8)
-
-
-def card_window():
-    hw, hh, r = CARD_W / 2 - CARD_LEDGE, CARD_H / 2 - CARD_LEDGE, CARD_R
-    return mk.rrect(-hh, -hw, hh, hw, r)          # rotated 90° like the pocket
-
-
-def platform():
-    """Device position, underside at Z = 0, bushings point down.
-    Printed upside down (top side on the bed): the bushings grow upwards, the card pocket and
-    carrier plate grooves are open towards the bed, the window below the card is a cut-out."""
-    fl = (G_WIDE - G_NECK) / 2
-    zs = sorted({0.0, LEDGE_T, PLAT_T - G_DEPTH, RACK_HEAD, PLAT_T - fl, PLAT_T - CH_PLAT, PLAT_T})
-    m = mk.Mesh()
-    e = 1e-6
-    ins = lambda z: max(0.0, z - (PLAT_T - CH_PLAT))
-    for za, zb in zip(zs[:-1], zs[1:]):
-        hole = card_window() if zb <= LEDGE_T + e else card_pocket()
-        for (p0, h0), (p1, h1) in zip(plat_regions(za + e, ins(za), hole), plat_regions(zb - e, ins(zb), hole)):
-            m += mk.loft2(p0, p1, h0, h1, za - (0.01 if za > 0 else 0.0), zb)
+def platform(s: Script, z0: float = ZP0, body: str = "Platform"):
+    """Underside at Z = z0, bushings point down. Printed upside down (top side on the bed)."""
+    B = body
+    zt = z0 + PLAT_T
+    s.prism_z([rrect(-PLAT, -PLAT, PLAT, PLAT, 4.0)], z0, zt, "new", body=B)
+    s.chamfer([(0.0, -PLAT, zt)], CH_PLAT)
+    b = BUSH_OUT / 2
     for x, y in COL_XY:
-        b, c = BUSH_OUT / 2, BUSH_CH
-        m += prism_z(mk.rrect(x - b, y - b, x + b, y + b, 3.0), [sq(x, y, BUSH_HOLE)], -BUSH_L + c - 0.01, OVL)
-        # lower end: 45° chamfer outside, lead-in taper for the column inside
-        m += mk.loft2(mk.rrect(x - b + c, y - b + c, x + b - c, y + b - c, 3.0 - c),
-                      mk.rrect(x - b, y - b, x + b, y + b, 3.0),
-                      [sq(x, y, BUSH_HOLE + 1.6)], [sq(x, y, BUSH_HOLE)], -BUSH_L, -BUSH_L + c)
-    return m
+        s.prism_z([rrect(x - b, y - b, x + b, y + b, 3.0)], z0 - BUSH_L, z0 + OVL)
+    for x, y in COL_XY:
+        s.prism_z([sq(x, y, BUSH_HOLE)], z0 - BUSH_L - 1.0, zt + 1.0, "cut")
+    # lower bushing end: 45° chamfer outside, lead-in for the column inside
+    s.chamfer([(x, y - b, z0 - BUSH_L) for x, y in COL_XY], BUSH_CH)
+    h = BUSH_HOLE / 2
+    s.chamfer([(x + dx, y + dy, z0 - BUSH_L) for x, y in COL_XY
+               for dx, dy in ((h, 0), (-h, 0), (0, h), (0, -h))], 0.8, tangent_chain=False)
+    # card: window through, pocket from the ledge up
+    ww, wh = CARD_W / 2 - CARD_LEDGE, CARD_H / 2 - CARD_LEDGE
+    s.prism_z([rrect(-wh, -ww, wh, ww, CARD_R)], z0 - 1.0, zt + 1.0, "cut")
+    s.prism_z([card_pocket()], z0 + LEDGE_T, zt + 1.0, "cut")
+    # side-open dovetail slots for the rack heads (45° at the bottom, vertical above)
+    yc = RACK_YC
+    h0 = RACK_BACK / 2 + DOVE_CLR
+    h1 = h0 + RACK_HEAD
+    slot = poly([(yc - h0, z0 - 1.0), (yc + h0, z0 - 1.0), (yc + h0, z0), (yc + h1, z0 + RACK_HEAD),
+                 (yc + h1, zt + 1.0), (yc - h1, zt + 1.0), (yc - h1, z0 + RACK_HEAD), (yc - h0, z0)])
+    x_in = RACK_X - RACK_T / 2 - 0.2                 # slot end = inner stop
+    s.prism_x([slot], x_in, PLAT + 1.0, "cut")
+    s.prism_x([slot], -PLAT - 1.0, -x_in, "cut")
+    # carrier plate grooves on top (through, front to back)
+    for xc in (-GROOVE_X, GROOVE_X):
+        s.prism_y([groove_profile(xc, zt)], -PLAT - 1.0, PLAT + 1.0, "cut")
+    s.add("body.print_face", body=B, point=[0.0, 65.0, zt])
+    return B
 
 
 # =============================================================== carrier plate
-def carrier_outline():
+def carrier_outline() -> Path:
     """94 x 150, R8 corners, a finger notch centred on both short sides - mirror-symmetric."""
-    w, l, r, gr = CARR_W / 2, CARR_L / 2, CARR_R, CARR_GRIP_R
-
-    def arc(cx, cy, rr, a0, a1, n):
-        return [(cx + rr * math.cos(math.radians(a0 + (a1 - a0) * k / n)),
-                 cy + rr * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
-
-    pts = arc(-w + r, -l + r, r, 180, 270, 10)
-    pts += arc(0.0, -l, gr, 180, 90, 8) + arc(0.0, -l, gr, 90, 0, 8)[1:]     # finger notch front
-    pts += arc(w - r, -l + r, r, 270, 360, 10) + arc(w - r, l - r, r, 0, 90, 10)
-    pts += arc(0.0, l, gr, 0, -90, 8) + arc(0.0, l, gr, -90, -180, 8)[1:]    # finger notch rear
-    pts += arc(-w + r, l - r, r, 90, 180, 10)
-    return np.array(pts)
+    w, l, r, g = CARR_W / 2, CARR_L / 2, CARR_R, CARR_GRIP_R
+    p = Path(-g, -l).arc(0.0, -l, g, -l, cw=True)                  # finger notch front
+    p.line(w - r, -l).arc(w - r, -l + r, w, -l + r)
+    p.line(w, l - r).arc(w - r, l - r, w - r, l)
+    p.line(g, l).arc(0.0, l, -g, l, cw=True)                        # finger notch rear
+    p.line(-w + r, l).arc(-w + r, l - r, -w, l - r)
+    p.line(-w, -l + r).arc(-w + r, -l + r, -w + r, -l)
+    return p
 
 
-def carrier_device():
+def carrier(s: Script, z0: float = 0.0, body: str = "Carrier"):
     """Smooth, mirror-symmetric carrier plate; two through dovetail rails underneath.
-    Fits from the front or back, either way up, into the deck plate and onto the platform.
-    Device position: underside at Z = 0, centred at X = Y = 0."""
-    m = prism_z(carrier_outline(), (), 0.0, CARR_T)
+    Fits from the front or back, either way up, into the deck plate and onto the platform."""
+    B = body
+    s.prism_z([carrier_outline()], z0, z0 + CARR_T, "new", body=B)
     hn, hw = (G_NECK - 2 * KEY_CLR) / 2, (G_WIDE - 2 * KEY_CLR) / 2
-    fl = (G_WIDE - G_NECK) / 2
+    zb = z0 - G_DEPTH + KEY_CLR
+    L = CARR_L / 2 - 1.0                 # rails 1 mm shorter than the plate -> soft insertion
     for xc in (-GROOVE_X, GROOVE_X):
-        prof = np.array([(xc - hn, OVL), (xc + hn, OVL), (xc + hn, 0.0), (xc + hw, -fl),
-                         (xc + hw, -G_DEPTH + KEY_CLR), (xc - hw, -G_DEPTH + KEY_CLR),
-                         (xc - hw, -fl), (xc - hn, 0.0)])
-        # rails 1 mm shorter than the plate -> soft insertion, chamfered ends
-        L = CARR_L / 2 - 1.0
-        m += prism_y(prof, (), -L + 1.5, L - 1.5)
-        tip = np.array([(x * 0.6 + xc * 0.4, z if z > 0 else z * 0.6) for x, z in prof])
-        for y0, y1, a, b in ((-L, -L + 1.5, tip, prof), (L - 1.5, L, prof, tip)):
-            m += mk.loft(a, b, (), y0, y1).map([[1, 0, 0], [0, 0, 1], [0, 1, 0]])
-    return m
+        s.prism_y([poly([(xc - hn, z0 + OVL), (xc + hn, z0 + OVL), (xc + hn, z0), (xc + hw, z0 - FLANK),
+                         (xc + hw, zb), (xc - hw, zb), (xc - hw, z0 - FLANK), (xc - hn, z0)])], -L, L)
+    # chamfered rail ends
+    edges = []
+    for xc in (-GROOVE_X, GROOVE_X):
+        for y in (-L, L):
+            edges += [(xc, y, zb), (xc - hw, y, (zb + z0 - FLANK) / 2), (xc + hw, y, (zb + z0 - FLANK) / 2),
+                      (xc - (hn + hw) / 2, y, z0 - FLANK / 2), (xc + (hn + hw) / 2, y, z0 - FLANK / 2)]
+    s.chamfer(edges, 0.8, tangent_chain=False)
+    s.add("body.print_face", body=B, point=[0.0, 0.0, z0 + CARR_T])
+    return B
 
 
 # ============================================================== shaft retainer
-def slider_device():
+def retainer(s: Script):
     """Flat slide; stands on the bottom cover and blocks the left shaft end."""
+    B = "Retainer"
     z0, z1 = COVER_TOP + 0.05, SLIDER_TOP - 0.2
     w = SLIDER_W / 2
-    prof = np.array([(-w + 1.5, z0), (w - 1.5, z0), (w, z0 + 1.5), (w, z1), (-w, z1), (-w, z0 + 1.5)])
-    return prism_x(prof, (), IX0 + 0.2, IX0 + 0.2 + SLIDER_T)
+    s.prism_x([poly([(-w + 1.5, z0), (w - 1.5, z0), (w, z0 + 1.5), (w, z1), (-w, z1), (-w, z0 + 1.5)])],
+              IX0 + 0.2, IX0 + 0.2 + SLIDER_T, "new", body=B)
+    s.add("body.print_face", body=B, point=[IX0 + 0.2 + SLIDER_T, 0.0, (z0 + z1) / 2])
+    return B
 
 
 # ====================================================================== column
-def octagon(w, h, c):
-    """Rectangle w x h (centred) with 45° chamfers c on all four corners."""
-    x, y = w / 2, h / 2
-    return np.array([(-x + c, -y), (x - c, -y), (x, -y + c), (x, y - c),
-                     (x - c, y), (-x + c, y), (-x, y - c), (-x, -y + c)])
-
-
-COL_CH = 1.0              # chamfer on the long edges of the column
-
-
-def column_device():
-    """Column in device position, centred at X = Y = 0. Long edges chamfered, both ends with lead-in taper."""
-    sq_ = octagon(COL, COL, COL_CH)
-    tip = octagon(COL - 1.6, COL - 1.6, COL_CH - 0.8 + 0.2)
-    m = mk.loft(tip, sq_, (), COL_BOT, COL_BOT + 0.8)
-    m += prism_z(sq_, (), COL_BOT + 0.8 - 0.01, COL_TOP - 0.8 + 0.01)
-    m += mk.loft(sq_, tip, (), COL_TOP - 0.8, COL_TOP)
-    return m
-
-
-def column_print():
-    # lying down: device Y becomes print Z (one chamfered long side on the bed)
-    return column_device().map([[1, 0, 0], [0, 0, 1], [0, 1, 0]], (0, 0, COL / 2))
+def column(s: Script, x: float = 0.0, y: float = 0.0, body: str = "Column"):
+    """Square column, long edges chamfered, both ends with a lead-in taper."""
+    B = body
+    h, c = COL / 2, COL_CH
+    s.box(x - h, x + h, y - h, y + h, COL_BOT, COL_TOP, "new", body=B)
+    zm = (COL_BOT + COL_TOP) / 2
+    s.chamfer([(x + sx * h, y + sy * h, zm) for sx in (-1, 1) for sy in (-1, 1)], c, tangent_chain=False)
+    ends = []
+    for z in (COL_BOT, COL_TOP):
+        ends += [(x + h, y, z), (x - h, y, z), (x, y + h, z), (x, y - h, z)]
+        ends += [(x + sx * (h - c / 2), y + sy * (h - c / 2), z) for sx in (-1, 1) for sy in (-1, 1)]
+    s.chamfer(ends, 0.8, tangent_chain=False)
+    s.add("body.print_face", body=B, point=[x, y - h, zm])
+    return B
 
 
 # ======================================================================== rack
-def rack_profile():
-    """Profile in (v = device Y, u = height above the platform underside)."""
+def rack_profile(z0: float) -> Path:
+    """Profile in (device Y, Z) for a platform underside at z0."""
     p = math.pi * MOD
     tan = math.tan(math.radians(20))
     half_tip = p / 4 - MOD * tan - BACKLASH / 4
     half_root = p / 4 + 1.25 * MOD * tan - BACKLASH / 4
-    # head: 45° dovetail, as wide as the back at the bottom, + 2 x platform thickness at the top
-    # shoulder (carries the platform) below u = 0, the head above it (keeps it from lifting off)
+    # head: 45° dovetail; shoulder (carries the platform) below it, the head keeps it from lifting off
     fy0, fy1, ft = RACK_BACK_Y - SHOULDER_W, RACK_TIP_Y + SHOULDER_W, SHOULDER_T
     pts = [(RACK_BACK_Y, U_BOTTOM), (RACK_BACK_Y, -ft - SHOULDER_W), (fy0, -ft), (fy0, 0.0),
            (RACK_BACK_Y, 0.0), (RACK_BACK_Y - RACK_HEAD, RACK_HEAD), (RACK_BACK_Y - RACK_HEAD, PLAT_T),
-           (RACK_ROOT_Y + RACK_HEAD, PLAT_T), (RACK_ROOT_Y + RACK_HEAD, RACK_HEAD), (RACK_ROOT_Y, 0.0), (fy1, 0.0), (fy1, -ft), (RACK_ROOT_Y, -ft - (fy1 - RACK_ROOT_Y))]
-    # teeth from top to bottom
-    u = U_TEETH_TOP
+           (RACK_ROOT_Y + RACK_HEAD, PLAT_T), (RACK_ROOT_Y + RACK_HEAD, RACK_HEAD), (RACK_ROOT_Y, 0.0),
+           (fy1, 0.0), (fy1, -ft), (RACK_ROOT_Y, -ft - (fy1 - RACK_ROOT_Y))]
+    u = U_TEETH_TOP                     # teeth from top to bottom
     pts.append((RACK_ROOT_Y, u))
     uc = u - p / 2
     while uc - half_root > U_BOTTOM + 0.3:
@@ -585,144 +451,320 @@ def rack_profile():
                 (RACK_TIP_Y, uc - half_tip), (RACK_ROOT_Y, uc - half_root)]
         uc -= p
     pts.append((RACK_ROOT_Y, U_BOTTOM))
-    return np.array(pts)
+    return poly([(v, z0 + u) for v, u in pts])
 
 
-def rack_print():
-    return mk.extrude(rack_profile(), (), 0.0, RACK_T)
+def rack(s: Script, sx: int = 1, z0: float = ZP0, body: str = "Rack"):
+    B = body
+    x0 = sx * RACK_X - RACK_T / 2
+    s.prism_x([rack_profile(z0)], x0, x0 + RACK_T, "new", body=B)
+    s.add("body.print_face", body=B, point=[x0, RACK_YC, z0 + U_BOTTOM / 2])
+    return B
 
 
 # =============================================================== pinion, shaft
-def pinion_print(n=1440):
-    gear = mk.radial_resample(mk.involute_gear(MOD, ZT, BACKLASH), n)
-    bore = mk.radial_resample(mk.d_shape(SHAFT_R + BORE_CLR, SHAFT_FLAT + BORE_CLR), n)
-    return mk.ring(gear, bore, 0.0, PIN_W)
+def gear_path(cx, cy, module, z, backlash, pa=20.0, steps=6) -> Path:
+    """Involute spur gear outline: spline flanks, tip arcs, radial root lines and root arcs."""
+    r = module * z / 2
+    ra, rf = r + module, r - 1.25 * module
+    rb = r * math.cos(math.radians(pa))
+    inv = lambda a: math.tan(a) - a
+    half = (math.pi * module / 2 - backlash) / (2 * r) + inv(math.acos(rb / r))
+    psi = lambda rr: half - inv(math.acos(rb / max(rr, rb)))
+    at = lambda rr, a: (cx + rr * math.cos(a), cy + rr * math.sin(a))
+    r0 = max(rb, rf)
+    flank = [r0 + (ra - r0) * k / steps for k in range(steps + 1)]
+    cmds = []
+    pitch = 2 * math.pi / z
+    for i in range(z):
+        c = pitch * i
+        right = [at(rr, c - psi(rr)) for rr in flank]
+        left = [at(rr, c + psi(rr)) for rr in reversed(flank)]
+        if rf < rb:
+            cmds.append(("L", [at(rf, c - psi(rb)), right[0]]))
+        cmds.append(("S", right))
+        cmds.append(("A", right[-1], left[0]))
+        cmds.append(("S", left))
+        if rf < rb:
+            cmds.append(("L", [left[-1], at(rf, c + psi(rb))]))
+            nxt = at(rf, c + pitch - psi(rb))
+            cmds.append(("A", at(rf, c + psi(rb)), nxt))
+    return GearPath(cx, cy, cmds)
 
 
-def shaft_print():
-    prof = mk.d_shape(SHAFT_R, SHAFT_FLAT, 64)      # flat at Z = -3 -> lies on the bed
-    return prism_x(prof, (), 0.0, SHAFT_X1 - SHAFT_X0)
+class GearPath:
+    """Pre-built sketch commands (splines need their own command, so not a plain Path)."""
+
+    def __init__(self, cx, cy, cmds):
+        self.cx, self.cy, self.cmds = cx, cy, cmds
+
+    def commands(self):
+        from sc import p2
+        out = []
+        for c in self.cmds:
+            if c[0] == "L":
+                out.append({"command": "sketch.line", "params": {"points": [p2(q) for q in c[1]]}})
+            elif c[0] == "S":
+                out.append({"command": "sketch.spline.fit_point", "params": {"points": [p2(q) for q in c[1]]}})
+            else:
+                out.append({"command": "sketch.arc.center_point",
+                            "params": {"center": p2((self.cx, self.cy)), "start": p2(c[1]), "end": p2(c[2])}})
+        return out
 
 
-def coupling_print(n=720):
-    outer = mk.radial_resample(mk.circle(0, 0, COUPLING_D / 2, 180), n)
-    dbore = mk.radial_resample(mk.d_shape(SHAFT_R + BORE_CLR, SHAFT_FLAT + BORE_CLR), n)
-    mbore = mk.radial_resample(mk.two_flat(2.6, 1.6), n)
-    # shaft side 9.5 deep (shaft sits 8 mm in it -> 1.5 mm axial play), motor side 7 deep
-    m = mk.ring(outer, dbore, 0.0, 9.5)
-    m += mk.extrude(mk.circle(0, 0, COUPLING_D / 2, 180), (), 9.5 - 0.01, 11.0)
-    m += mk.ring(outer, mbore, 11.0 - 0.01, COUPLING_L)
-    return m
+def pinion(s: Script, sx: int = 1, body: str = "Pinion"):
+    """Spur gear on the shaft axis; D bore (flat pointing down, like the shaft)."""
+    B = body
+    x0 = sx * RACK_X - PIN_W / 2
+    s.prism_x([gear_path(0.0, SHAFT_Z, MOD, ZT, BACKLASH),
+               d_shape(0.0, SHAFT_Z, SHAFT_R + BORE_CLR, SHAFT_FLAT + BORE_CLR)], x0, x0 + PIN_W, "new", body=B)
+    s.add("body.print_face", body=B, point=[x0, 0.0, SHAFT_Z + SHAFT_R + 2.0])
+    return B
+
+
+def shaft(s: Script):
+    B = "Shaft"
+    s.prism_x([d_shape(0.0, SHAFT_Z, SHAFT_R, SHAFT_FLAT)], SHAFT_X0, SHAFT_X1, "new", body=B)
+    s.add("body.print_face", body=B, point=[(SHAFT_X0 + SHAFT_X1) / 2, 0.0, SHAFT_Z - SHAFT_FLAT])
+    return B
+
+
+def coupling(s: Script):
+    """Shaft side 9.5 deep (shaft sits 8 mm in it -> 1.5 mm axial play), motor side 7 deep."""
+    B = "Coupling"
+    x0, x1 = COUPLING_X0, COUPLING_X1
+    s.prism_x([circle(0.0, SHAFT_Z, COUPLING_D / 2)], x0, x1, "new", body=B)
+    s.prism_x([d_shape(0.0, SHAFT_Z, SHAFT_R + BORE_CLR, SHAFT_FLAT + BORE_CLR)], x0 - 1.0, x0 + 9.5, "cut")
+    s.prism_x([two_flat(0.0, SHAFT_Z, 2.6, 1.6)], x0 + 11.0, x1 + 1.0, "cut")
+    s.add("body.print_face", body=B, point=[x0, 0.0, SHAFT_Z + 5.5])
+    return B
 
 
 # ==================================================================== assembly
-def assembly(z_plat=ZP0, extras=True):
-    """All parts in device coordinates (for previews / collision checks)."""
-    parts = {}
-    parts["housing"] = housing()
-    parts["cover"] = cover()
-    parts["carrier"] = carrier_device()
-    parts["platform"] = platform().move(0, 0, z_plat)
+def pinion_phase(z_plat: float) -> float:
+    """Rotation of the pinions (degrees about +X) so that they mesh with the racks at z_plat."""
+    p = math.pi * MOD
+    gap = z_plat + U_TEETH_TOP           # a tooth gap of the rack (top end of the toothing)
+    d = (SHAFT_Z - gap) % p
+    if d > p / 2:
+        d -= p
+    return math.degrees(d / R_P)
+
+
+def assembly(s: Script, z_plat: float = ZP0, dummies: bool = True, with_cover: bool = True):
+    """All parts in assembly position (for previews and interference checks)."""
+    base(s)
+    if with_cover:
+        cover(s)
+    carrier(s, 0.0, "Carrier")
+    platform(s, z_plat)
     for i, (x, y) in enumerate(COL_XY):
-        parts[f"column{i}"] = column_device().move(x, y, 0)
-    for sx in (-1, 1):
-        r = rack_print().map([[0, 0, 1], [1, 0, 0], [0, 1, 0]],
-                             (sx * RACK_X - RACK_T / 2, 0, z_plat))
-        parts[f"rack{sx}"] = r
-        pin = pinion_print(360).map([[0, 0, 1], [1, 0, 0], [0, 1, 0]],
-                                    (sx * RACK_X - PIN_W / 2, 0, SHAFT_Z))
-        parts[f"pinion{sx}"] = pin
-    parts["shaft"] = shaft_print().move(SHAFT_X0, 0, SHAFT_Z)
-    parts["slider"] = slider_device()
-    parts["coupling"] = coupling_print(180).map([[0, 0, 1], [1, 0, 0], [0, 1, 0]],
-                                                (COUPLING_X0, 0, SHAFT_Z))
-    if extras:
-        motor = mk.extrude(mk.circle(0, MOTOR_HOLE_Z, 14, 48), (), XM, XM + 19)
-        parts["motor_dummy"] = motor.map([[0, 0, 1], [1, 0, 0], [0, 1, 0]])
-        parts["pcb_dummy"] = box(PCB_X0, PCB_X1, PCB_Y0, PCB_Y1, PCB_BOT, PCB_BOT + PCB_T)
-        parts["esp_dummy"] = box(SUPERMINI_X[0], SUPERMINI_X[1], PCB_Y1 - 22.5, PCB_Y1,
-                                 PCB_BOT + PCB_T + 2.5, PCB_BOT + PCB_T + 3.5)
-        parts["antenna_dummy"] = box(-40, 40, -45, 45, CARR_T, READER_H)
-    return parts
+        column(s, x, y, f"Column_{i + 1}")
+    for sx, side in ((-1, "L"), (1, "R")):
+        rack(s, sx, z_plat, f"Rack_{side}")
+        pinion(s, sx, f"Pinion_{side}")
+    shaft(s)
+    coupling(s)
+    # turn the drive train (pinions, shaft, coupling) so the pinions mesh with the racks
+    s.rotate(["Pinion_L", "Pinion_R", "Shaft", "Coupling"], (1, 0, 0), (0.0, 0.0, SHAFT_Z), pinion_phase(z_plat))
+    retainer(s)
+    if dummies:          # bought parts, for the pictures only
+        s.prism_x([circle(0.0, MOTOR_HOLE_Z, 14.0)], XM, XM + 19.0, "new", body="Motor")
+        s.box(PCB_X0, PCB_X1, PCB_Y0, PCB_Y1, PCB_BOT, PCB_TOP, "new", body="PCB")
+        s.box(SUPERMINI_X[0], SUPERMINI_X[1], PCB_Y1 - 22.5, PCB_Y1, PCB_TOP + 2.5, PCB_TOP + 3.5, "new",
+              body="SuperMini")
+        s.box(-40.0, 40.0, -45.0, 45.0, CARR_T, READER_H, "new", body="Reader")
 
 
-PRINT_PARTS = {
-    # name: (function, quantity, print orientation)
-    "01_base": (lambda: housing().map(np.diag([1, -1, -1])), 1,
-                "upside down, deck plate on the bed"),
-    "02_bottom_cover": (cover, 1, "flat, underside on the bed (chamfers down)"),
-    "03_platform": (lambda: platform().map(np.diag([1, -1, -1])), 1, "upside down, top side on the bed"),
-    "04_column": (column_print, 4, "lying on a side"),
-    "05_rack": (rack_print, 2, "lying, tooth profile on the bed"),
-    "06_pinion": (pinion_print, 2, "flat"),
-    "07_shaft": (shaft_print, 1, "lying on the flat"),
-    "08_coupling": (coupling_print, 1, "upright, motor side up"),
-    "09_carrier_plate": (lambda: carrier_device().map(np.diag([1, -1, -1])), 1,
-                         "upside down, smooth top on the bed"),
-    "10_shaft_retainer": (lambda: slider_device().map([[0, 0, 1], [0, 1, 0], [-1, 0, 0]]), 1, "flat"),
+# ================================================================ print parts
+# name: (builder, quantity, print orientation)
+PARTS = {
+    "01_base": (base, 1, "upside down, deck plate on the bed"),
+    "02_bottom_cover": (cover, 1, "flat, chamfers down"),
+    "03_platform": (platform, 1, "upside down, top side on the bed"),
+    "04_column": (column, 4, "lying on a side"),
+    "05_rack": (rack, 2, "lying, tooth profile on the bed"),
+    "06_pinion": (pinion, 2, "flat"),
+    "07_shaft": (shaft, 1, "lying on the flat"),
+    "08_coupling": (coupling, 1, "upright, motor side up"),
+    "09_carrier_plate": (carrier, 1, "upside down, smooth top on the bed"),
+    "10_shaft_retainer": (retainer, 1, "flat"),
 }
 
-
-def save_3mf(mesh, path, name):
-    """3MF: every sub-shell becomes its own component of one object -> slicers merge them reliably."""
-    import zipfile
-    objs = []
-    oid = 1
-    comp = []
-    for s in mesh.shells:
-        pts = s.reshape(-1, 3)
-        uniq, inv = np.unique(np.round(pts, 5), axis=0, return_inverse=True)
-        tri = inv.reshape(-1, 3)
-        v = "".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in uniq)
-        t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in tri if len({a, b, c}) == 3)
-        objs.append(f'<object id="{oid}" type="model"><mesh><vertices>{v}</vertices>'
-                    f'<triangles>{t}</triangles></mesh></object>')
-        comp.append(f'<component objectid="{oid}"/>')
-        oid += 1
-    objs.append(f'<object id="{oid}" type="model" name="{name}"><components>{"".join(comp)}'
-                f'</components></object>')
-    model = ('<?xml version="1.0" encoding="UTF-8"?>'
-             '<model unit="millimeter" xml:lang="en-US" '
-             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
-             f'<resources>{"".join(objs)}</resources><build><item objectid="{oid}"/></build></model>')
-    ct = ('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/'
-          'package/2006/content-types"><Default Extension="rels" ContentType="application/'
-          'vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" '
-          'ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
-    rels = ('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.'
-            'openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" '
-            'Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
-            '</Relationships>')
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("[Content_Types].xml", ct)
-        z.writestr("_rels/.rels", rels)
-        z.writestr("3D/3dmodel.model", model)
-
+COLORS = {
+    "Base": "#c9c7be", "Cover": "#8f8d86", "Platform": "#5dcaa5", "Column": "#e2e0d8", "Rack": "#1d9e75",
+    "Pinion": "#ef9f27", "Shaft": "#ba7517", "Coupling": "#fac775", "Carrier": "#f5c4b3",
+    "Retainer": "#afa9ec", "Motor": "#85b7eb", "PCB": "#97c459", "SuperMini": "#7f77dd", "Reader": "#378add",
+}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.join(HERE, "scripts")
+PRINT = os.path.normpath(os.path.join(HERE, "..", "print"))
+IMAGES = os.path.normpath(os.path.join(HERE, "..", "images"))
 
 
-def main(out=os.path.join(HERE, "..", "print", "stl"), out3mf=os.path.join(HERE, "..", "print", "3mf")):
-    os.makedirs(out, exist_ok=True)
-    os.makedirs(out3mf, exist_ok=True)
+def find_cli() -> str | None:
+    return os.environ.get("SOLIDCRAFT_CLI") or shutil.which("solidcraft-cli")
+
+
+def cli(*args, json_out: bool = True):
+    """Runs solidcraft-cli and returns its JSON report."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = os.path.join(tmp, "report.json")
+        cmd = [find_cli(), *args] + (["--json-out", out] if json_out else [])
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError(f"solidcraft-cli {' '.join(args[:2])} failed:\n{r.stdout[-3000:]}\n{r.stderr[-3000:]}")
+        return json.load(open(out)) if json_out else None
+
+
+def write_scripts() -> dict[str, str]:
+    os.makedirs(SCRIPTS, exist_ok=True)
+    paths = {}
+    for name, (fn, _, _) in PARTS.items():
+        s = Script(name)
+        fn(s)
+        paths[name] = os.path.join(SCRIPTS, f"{name}.json")
+        with open(paths[name], "w") as f:
+            f.write(s.json())
+    s = Script("assembly")
+    assembly(s, ZP0 + STROKE / 2)
+    paths["assembly"] = os.path.join(SCRIPTS, "assembly.json")
+    with open(paths["assembly"], "w") as f:
+        f.write(s.json())
+    return paths
+
+
+def export_parts(paths):
+    """STEP in assembly position, STL and 3MF laid on the marked print face."""
+    for sub in ("step", "stl", "3mf"):
+        os.makedirs(os.path.join(PRINT, sub), exist_ok=True)
     report = []
-    for name, (fn, qty, orient) in PRINT_PARTS.items():
-        m = fn().on_bed()
-        lo, hi = m.bounds()
-        bad = 0
-        vol = 0.0
-        for s in m.shells:
-            b, v = mk.check_shell(s)
-            bad += b
-            vol += v
-        m.save_stl(os.path.join(out, f"{name}.stl"), name)
-        save_3mf(m, os.path.join(out3mf, f"{name}.3mf"), name)
-        size = hi - lo
-        report.append((name, qty, orient, size, len(m.shells), bad, vol))
+    for name in PARTS:
+        cmds = json.load(open(paths[name]))["commands"]
+        for ext in ("stl", "3mf"):
+            cmds.append({"command": "file.export", "params": {
+                "path": os.path.join(PRINT, ext, f"{name}.{ext}"), "lay_on_print_faces": True, "overwrite": True}})
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"commands": cmds}, f)
+        try:
+            rep = cli("run", f.name, "--out", os.path.join(PRINT, "step", f"{name}.step"))
+        finally:
+            os.unlink(f.name)
+        b = rep["bodies"][0]
+        report.append((name, b["volume_mm3"], b["faces"], b.get("closed")))
     return report
 
 
+def check_assembly():
+    """Builds the assembly in the lowest, middle and highest position and checks for interferences."""
+    ok = True
+    for z in (ZP0, ZP0 + STROKE / 2, ZP0 + STROKE):
+        s = Script("check")
+        assembly(s, z, dummies=False)
+        s.add("inspect.interference")
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            f.write(s.json())
+        try:
+            rep = cli("run", f.name, "--results")
+        finally:
+            os.unlink(f.name)
+        res = rep[-1] if isinstance(rep, list) else rep["results"][-1]
+        hits = [(i["a"], i["b"], round(i.get("volume_mm3", i.get("volume", 0)), 3))
+                for i in res.get("interferences", [])]
+        print(f"  platform at +{z - ZP0:4.1f} mm: {res.get('checked', '?')} bodies, "
+              f"{len(hits)} interference(s) {hits if hits else ''}")
+        ok = ok and not hits
+    return ok
+
+
+def body_args(names):
+    args = []
+    for n in names:
+        key = next((k for k in COLORS if n.startswith(k)), None)
+        if key:
+            args += ["--body", f"{n}:color={COLORS[key]}"]
+    return args
+
+
+def render_images(paths):
+    os.makedirs(IMAGES, exist_ok=True)
+    names = ["Base", "Cover", "Carrier", "Platform", "Shaft", "Coupling", "Retainer", "Motor", "PCB",
+             "SuperMini", "Reader"] + [f"Column_{i}" for i in range(1, 5)] + \
+            [f"{p}_{s}" for p in ("Rack", "Pinion") for s in "LR"]
+    common = ["--width", "1400", "--height", "1000", "--no-grid", "--no-axes", "--quality", "fine"]
+    open_asm = Script("assembly_open")              # without the bottom cover, for the view from below
+    assembly(open_asm, ZP0 + STROKE / 2, with_cover=False)
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        f.write(open_asm.json())
+    shots = {
+        "assembly.png": (paths["assembly"], ["--view", "iso"]),
+        "section_front.png": (paths["assembly"], ["--section", "y=0,flip", "--view", "front"]),
+        "inside_from_below.png": (f.name, ["--camera", json.dumps(
+            {"target": [17, 0, -44], "yaw": -2.2, "pitch": -0.6, "distance": 420})]),
+    }
+    try:
+        for fname, (script, extra) in shots.items():
+            shown = [n for n in names if not (n == "Cover" and script == f.name)]
+            cli("snapshot", script, "--out", os.path.join(IMAGES, fname), *common, *body_args(shown), *extra,
+                json_out=False)
+    finally:
+        os.unlink(f.name)
+    # one picture per print part
+    tiles = []
+    for name in PARTS:
+        out = os.path.join(IMAGES, "parts", f"{name}.png")
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        body = {"01": "Base", "02": "Cover", "03": "Platform", "04": "Column", "05": "Rack", "06": "Pinion",
+                "07": "Shaft", "08": "Coupling", "09": "Carrier", "10": "Retainer"}[name[:2]]
+        cli("snapshot", paths[name], "--out", out, "--view", "iso", "--width", "700", "--height", "520",
+            "--no-grid", "--no-axes", "--quality", "fine", *body_args([body]), json_out=False)
+        tiles.append((name, out))
+    try:                         # optional: one sheet with all parts (needs Pillow)
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return
+    w, h = 700, 520
+    sheet = Image.new("RGB", (2 * w, h * ((len(tiles) + 1) // 2)), "white")
+    try:
+        font = ImageFont.truetype("DejaVuSans.ttf", 26)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (name, f) in enumerate(tiles):
+        img = Image.open(f).convert("RGB")
+        d = ImageDraw.Draw(img)
+        qty = PARTS[name][1]
+        d.text((16, 12), f"{name}  ({qty}x)", fill=(30, 30, 30), font=font)
+        sheet.paste(img, ((i % 2) * w, (i // 2) * h))
+    sheet.save(os.path.join(IMAGES, "print_parts.png"))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--check", action="store_true", help="build the assembly and check for interferences")
+    ap.add_argument("--images", action="store_true", help="render the pictures in ../images")
+    ap.add_argument("--scripts-only", action="store_true", help="only write the SolidCraft scripts")
+    args = ap.parse_args()
+
+    paths = write_scripts()
+    print(f"SolidCraft scripts written to {SCRIPTS}")
+    if args.scripts_only:
+        return 0
+    if not find_cli():
+        print("solidcraft-cli not found (set SOLIDCRAFT_CLI or add it to PATH) - skipping the export")
+        return 1
+    for name, vol, faces, closed in export_parts(paths):
+        qty, orient = PARTS[name][1:]
+        print(f"  {name:18s} {qty}x  {vol / 1000:8.2f} cm³  {faces:4d} faces  closed={closed}  ({orient})")
+    print(f"print files written to {PRINT}")
+    ok = True
+    if args.check:
+        ok = check_assembly()
+    if args.images:
+        render_images(paths)
+        print(f"images written to {IMAGES}")
+    return 0 if ok else 2
+
+
 if __name__ == "__main__":
-    for name, qty, orient, size, nsh, bad, vol in main():
-        print(f"{name:18s} {qty}x  {size[0]:6.1f} x {size[1]:6.1f} x {size[2]:5.1f} mm  "
-              f"shells={nsh:2d} open_edges={bad}  ({orient})")
+    sys.exit(main())

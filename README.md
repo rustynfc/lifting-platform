@@ -12,11 +12,11 @@ sweeps.
 
 | Path | Content |
 |---|---|
-| `hardware/print/3mf/` | printed parts, **recommended**: each part is one object made of several components, merged cleanly by the slicer |
-| `hardware/print/stl/` | the same parts as STL (overlapping sub-solids, merged when slicing) |
-| `hardware/cad/lifting_platform.py` | parametric model (numpy only); `python lifting_platform.py` regenerates `print/` |
-| `hardware/cad/meshkit.py` | minimal mesh toolkit used by the model |
-| `hardware/cad/render.py`, `raster.py` | preview renderer (numpy + Pillow); regenerates `hardware/images/` |
+| `hardware/print/3mf/`, `hardware/print/stl/` | printed parts, already in print orientation |
+| `hardware/print/step/` | the same parts as STEP solids in assembly position, for editing in any CAD program |
+| `hardware/cad/lifting_platform.py` | parametric model: all dimensions, writes the SolidCraft scripts and exports `print/` |
+| `hardware/cad/scripts/` | generated [SolidCraft](https://solidcraft.io) command scripts, one per part plus `assembly.json` |
+| `hardware/cad/sc.py` | small helper that turns Python profiles into SolidCraft commands |
 | `proto/lifting_platform.proto` | protocol definition, the single source for firmware and Python |
 | `firmware/` | Rust + Embassy firmware for the ESP32-C3 SuperMini, no heap |
 | `python/` | Python package `lifting_platform` (pyserial + protobuf) with CLI |
@@ -227,7 +227,7 @@ needed): `pytest python/tests`. Firmware and Python frames are byte-identical.
 ## Changing the stroke
 
 The stroke is a free parameter: set `STROKE` in `hardware/cad/lifting_platform.py`, run
-`python lifting_platform.py` (and `python render.py` for new images) and set `MAX_POSITION_UM` in
+`python lifting_platform.py --check --images` (see [CAD model](#cad-model)) and set `MAX_POSITION_UM` in
 `firmware/src/shared.rs` to the same value. The base grows by exactly the stroke
 (height = stroke + 28 mm); columns and racks get longer, PCB, cover and drive parts stay the same.
 In practice only the column length limits it – printed lying down, it fits a P1S/X1 bed up to
@@ -262,6 +262,32 @@ the stroke; in the highest position they are flush.
 
 If sliding clearances or press fits do not suit your printer, change only these values and
 rerun `python lifting_platform.py`.
+
+## CAD model
+
+The parts are modelled with [SolidCraft](https://solidcraft.io), an open-source parametric CAD
+program with a headless command line (`solidcraft-cli`). `hardware/cad/lifting_platform.py` holds
+every dimension and writes one SolidCraft command script per part (sketches, extrusions, booleans,
+chamfers) into `hardware/cad/scripts/`; it needs only the Python standard library (Pillow is
+optional, for the parts sheet).
+
+```
+cd hardware/cad
+python lifting_platform.py --scripts-only     # only the SolidCraft scripts
+python lifting_platform.py                    # + STEP/STL/3MF in ../print (needs solidcraft-cli)
+python lifting_platform.py --check --images   # + interference check and pictures in ../images
+```
+
+`solidcraft-cli` is part of every SolidCraft download (Windows, macOS, Linux); the script finds it
+on the `PATH` or through the `SOLIDCRAFT_CLI` environment variable. Every part is modelled in its
+assembly position, so the STEP files fit together directly; a marked print face lays each part into
+its print orientation for the STL/3MF export. A single part can be built, measured or viewed on its
+own, e.g. `solidcraft-cli run scripts/03_platform.json --out platform.step`.
+
+`--check` builds the complete assembly with the platform at the bottom, in the middle and at the
+top and lets SolidCraft compute the exact overlap of every pair of parts. The pinions are turned so
+that they mesh with the racks, so the check also covers the gear mesh: it must report
+0 interferences.
 
 ## License
 

@@ -1,0 +1,19 @@
+{"commands": [
+  {"command": "sketch.create", "params": {"plane": {"origin": [75.5, 0.0, 0.0], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}, "name": "Sk1"}},
+  {"command": "sketch.circle.center", "params": {"center": [0.0, -20.0], "diameter": 14.0}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"sketch": "Sk1", "distance": 18.0, "operation": "new", "name": "F2", "body_name": "Coupling"}},
+  {"command": "sketch.create", "params": {"plane": {"origin": [74.5, 0.0, 0.0], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}, "name": "Sk3"}},
+  {"command": "sketch.arc.center_point", "params": {"center": [0.0, -20.0], "start": [2.701851, -23.15], "end": [-2.701851, -23.15]}},
+  {"command": "sketch.line", "params": {"points": [[-2.701851, -23.15], [2.701851, -23.15]]}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"sketch": "Sk3", "distance": 10.5, "operation": "cut", "name": "F4", "targets": ["Coupling"]}},
+  {"command": "sketch.create", "params": {"plane": {"origin": [86.5, 0.0, 0.0], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}, "name": "Sk5"}},
+  {"command": "sketch.line", "params": {"points": [[1.6, -22.04939], [1.6, -17.95061]]}},
+  {"command": "sketch.arc.center_point", "params": {"center": [0.0, -20.0], "start": [1.6, -17.95061], "end": [-1.6, -17.95061]}},
+  {"command": "sketch.line", "params": {"points": [[-1.6, -17.95061], [-1.6, -22.04939]]}},
+  {"command": "sketch.arc.center_point", "params": {"center": [0.0, -20.0], "start": [-1.6, -22.04939], "end": [1.6, -22.04939]}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"sketch": "Sk5", "distance": 8.0, "operation": "cut", "name": "F6", "targets": ["Coupling"]}},
+  {"command": "body.print_face", "params": {"body": "Coupling", "point": [75.5, 0.0, -14.5]}}
+]}

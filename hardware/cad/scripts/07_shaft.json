@@ -1,0 +1,8 @@
+{"commands": [
+  {"command": "sketch.create", "params": {"plane": {"origin": [-78.6, 0.0, 0.0], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}, "name": "Sk1"}},
+  {"command": "sketch.arc.center_point", "params": {"center": [0.0, -20.0], "start": [2.645751, -23.0], "end": [-2.645751, -23.0]}},
+  {"command": "sketch.line", "params": {"points": [[-2.645751, -23.0], [2.645751, -23.0]]}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"sketch": "Sk1", "distance": 163.1, "operation": "new", "name": "F2", "body_name": "Shaft"}},
+  {"command": "body.print_face", "params": {"body": "Shaft", "point": [2.950000000000003, 0.0, -23.0]}}
+]}

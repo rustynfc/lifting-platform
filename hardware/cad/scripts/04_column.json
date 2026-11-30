@@ -1,0 +1,9 @@
+{"commands": [
+  {"command": "sketch.create", "params": {"plane": {"origin": [0.0, 0.0, -27.0], "x_dir": [1, 0, 0], "y_dir": [0, 1, 0]}, "name": "Sk1"}},
+  {"command": "sketch.line", "params": {"points": [[-5.0, -5.0], [5.0, -5.0], [5.0, 5.0], [-5.0, 5.0], [-5.0, -5.0]]}},
+  {"command": "sketch.finish", "params": {}},
+  {"command": "solid.extrude", "params": {"sketch": "Sk1", "distance": 105.5, "operation": "new", "name": "F2", "body_name": "Column"}},
+  {"command": "solid.chamfer", "params": {"edges": [[-5.0, -5.0, 25.75], [-5.0, 5.0, 25.75], [5.0, -5.0, 25.75], [5.0, 5.0, 25.75]], "distance": 1.0, "name": "Ch3", "body": "Column", "tangent_chain": false}},
+  {"command": "solid.chamfer", "params": {"edges": [[5.0, 0.0, -27.0], [-5.0, 0.0, -27.0], [0.0, 5.0, -27.0], [0.0, -5.0, -27.0], [-4.5, -4.5, -27.0], [-4.5, 4.5, -27.0], [4.5, -4.5, -27.0], [4.5, 4.5, -27.0], [5.0, 0.0, 78.5], [-5.0, 0.0, 78.5], [0.0, 5.0, 78.5], [0.0, -5.0, 78.5], [-4.5, -4.5, 78.5], [-4.5, 4.5, 78.5], [4.5, -4.5, 78.5], [4.5, 4.5, 78.5]], "distance": 0.8, "name": "Ch4", "body": "Column", "tangent_chain": false}},
+  {"command": "body.print_face", "params": {"body": "Column", "point": [0.0, -5.0, 25.75]}}
+]}
