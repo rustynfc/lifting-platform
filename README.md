@@ -270,7 +270,8 @@ The parts are modelled with [SolidCraft](https://solidcraft.io), an open-source 
 program with a headless command line (`solidcraft-cli`).
 
 **Open in the app:** `hardware/cad/designs/lifting_platform.json` is the assembly. It links the ten
-part designs next to it (it does not copy them) and relates them with joints:
+part designs next to it and relates them with joints. The assembly also stores the parts' bodies, so
+it opens complete on its own; after changing a part design, *Update Links* reads it again.
 
 - the base is grounded; columns, motor and PCB are rigid on it
 - the platform slides on the joint **Lift** (0 to 60 mm), the racks are rigid on the platform

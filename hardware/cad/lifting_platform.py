@@ -671,8 +671,10 @@ def build(paths):
         rep = run_with(paths[name], extra, "--out", os.path.join(PRINT, "step", f"{name}.step"))
         b = rep["bodies"][0]
         report.append((name, b["volume_mm3"], b["faces"], b.get("closed")))
+    # the linked parts' bodies are stored in the assembly too, so it opens complete on its own (also in the
+    # browser app, which cannot reach the files next to it); "Update Links" reads changed part designs again
     extra = [{"command": "file.save", "params": {"path": f"../designs/{ASSEMBLY}.json", "format": "json",
-                                                 "linked_bodies": False}}]
+                                                 "linked_bodies": True}}]
     run_with(paths[ASSEMBLY], extra, "--out", os.path.join(PRINT, "step", f"{ASSEMBLY}.step"))
     for f in os.listdir(DESIGNS):              # SolidCraft keeps a backup of every file it overwrites
         if f.endswith(".bak"):
