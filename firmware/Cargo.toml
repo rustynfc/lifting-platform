@@ -1,0 +1,44 @@
+[package]
+name = "lifting-platform-fw"
+version = "0.1.0"
+edition = "2021"
+description = "Lifting Platform firmware (ESP32-C3, Embassy, no heap)"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[[bin]]
+name = "lifting-platform-fw"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+# esp-hal 1.1 release train (April 2026). For newer versions, compare with `esp-generate`.
+esp-hal = { version = "~1.1", features = ["esp32c3", "unstable"] }
+esp-rtos = { version = "0.3", features = ["esp32c3", "embassy"] }
+esp-bootloader-esp-idf = { version = "0.5", features = ["esp32c3"] }
+
+# Do not enable any arch-* features - the executor is provided by esp-rtos.
+embassy-executor = { version = "0.10" }
+embassy-time = "0.5"
+embassy-sync = "0.7"
+embassy-futures = "0.1"
+embedded-io-async = "0.7"
+
+# Protocol: protobuf without an allocator, fixed-size buffers
+micropb = { version = "0.6", default-features = false, features = ["encode", "decode", "container-heapless-0-9"] }
+heapless = "0.9"
+crc = "3"
+
+[build-dependencies]
+micropb-gen = "0.6"
+
+[profile.dev]
+opt-level = "s"
+
+[profile.release]
+opt-level = "s"
+codegen-units = 1
+lto = "fat"
+debug = 2
+overflow-checks = false

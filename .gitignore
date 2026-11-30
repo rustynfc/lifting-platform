@@ -1,0 +1,20 @@
+# Rust
+firmware/target/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+# generated from proto/lifting_platform.proto
+python/src/lifting_platform/lifting_platform_pb2.py
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

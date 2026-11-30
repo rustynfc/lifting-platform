@@ -1,0 +1,10 @@
+[target.riscv32imc-unknown-none-elf]
+# Flash only, NOT --monitor: afterwards the USB port speaks the binary protocol.
+runner = "espflash flash --chip esp32c3"
+
+[build]
+target = "riscv32imc-unknown-none-elf"
+rustflags = [
+  "-C", "link-arg=-Tlinkall.x",
+  "-C", "force-frame-pointers",
+]

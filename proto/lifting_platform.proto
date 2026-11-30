@@ -1,0 +1,104 @@
+// Lifting Platform - protocol between host PC and firmware
+//
+// Transport: USB Serial/JTAG of the ESP32-C3 (virtual COM port), byte stream.
+// Framing:   COBS( protobuf_bytes || CRC-32(protobuf_bytes) as 4 bytes little endian ) || 0x00
+//            CRC-32 = CRC-32/ISO-HDLC (same as zlib.crc32 in Python).
+// Direction: host -> device: Request      device -> host: DeviceMessage (Response or Event)
+//
+// Compatibility: never reuse field numbers, only add new fields/messages.
+// For incompatible changes, bump PROTOCOL_VERSION in the firmware (reported in Info).
+//
+// Note: in proto3, enum values must be unique within the whole package, so no shared names.
+
+syntax = "proto3";
+
+package liftingplatform;
+
+// ------------------------------------------------------------------ states / errors
+
+enum State {
+  UNHOMED = 0;   // after power-up, or after Stop during homing
+  HOMING = 1;    // homing in progress
+  IDLE = 2;      // homed, standing still
+  MOVING = 3;    // moving to a target
+}
+
+enum ErrorCode {
+  OK = 0;
+  NOT_HOMED = 1;      // MoveTo before homing
+  OUT_OF_RANGE = 2;   // target outside 0 .. max_position_um
+  BUSY = 3;           // command not possible in the current state (e.g. MoveTo while HOMING)
+  BAD_REQUEST = 4;    // request without a command, or with an unknown one
+  INVALID_PARAM = 5;  // parameter outside the allowed range
+}
+
+// ------------------------------------------------------------------ host -> device
+
+message Request {
+  uint32 seq = 1;             // assigned by the host, echoed in the Response
+  oneof cmd {
+    GetInfo get_info = 2;
+    GetStatus get_status = 3;
+    Home home = 4;
+    MoveTo move_to = 5;
+    Stop stop = 6;
+    SetHold set_hold = 7;
+    SetSpeed set_speed = 8;
+  }
+}
+
+message GetInfo {}
+message GetStatus {}
+message Home {}                               // home against the mechanical hard stop
+message MoveTo { int32 position_um = 1; }     // absolute target height in µm (idempotent)
+message Stop {}
+message SetHold { bool enabled = 1; }         // keep the coils energised after a move (default: off)
+message SetSpeed { uint32 steps_per_s = 1; }  // half-steps per second, 100 .. 1000
+
+// ------------------------------------------------------------------ device -> host
+
+message DeviceMessage {
+  oneof msg {
+    Response response = 1;
+    Event event = 2;
+  }
+}
+
+message Response {
+  uint32 seq = 1;
+  ErrorCode error = 2;
+  oneof payload {
+    Info info = 3;
+    Status status = 4;    // state right after the command was accepted
+  }
+}
+
+message Info {
+  uint32 protocol_version = 1;
+  uint32 fw_major = 2;
+  uint32 fw_minor = 3;
+  uint32 fw_patch = 4;
+  int32 max_position_um = 5;
+  uint32 steps_per_m = 6;       // half-steps per metre of travel (resolution)
+}
+
+message Status {
+  State state = 1;
+  int32 position_um = 2;
+  int32 target_um = 3;
+  bool hold = 4;
+  uint32 speed_steps_per_s = 5;
+}
+
+// Events are sent unsolicited as soon as something has finished.
+message Event {
+  oneof kind {
+    Homed homed = 1;
+    MoveDone move_done = 2;
+    Stopped stopped = 3;
+  }
+}
+
+message Homed {}
+message MoveDone { int32 position_um = 1; }
+message Stopped { int32 position_um = 1; bool homed = 2; }
