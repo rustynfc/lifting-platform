@@ -278,6 +278,11 @@ python lifting_platform.py                    # + STEP/STL/3MF in ../print (need
 python lifting_platform.py --check --images   # + interference check and pictures in ../images
 ```
 
+The JSON files are command scripts, not design files, so the SolidCraft app cannot open them
+directly. `python lifting_platform.py --designs` saves every part and the assembly as a design file
+(`hardware/cad/designs/*.sc`, with the full feature timeline) that the app opens like any other design;
+for a single part: `solidcraft-cli run scripts/01_base.json --save 01_base.sc`.
+
 `solidcraft-cli` is part of every SolidCraft download (Windows, macOS, Linux); the script finds it
 on the `PATH` or through the `SOLIDCRAFT_CLI` environment variable. Every part is modelled in its
 assembly position, so the STEP files fit together directly; a marked print face lays each part into

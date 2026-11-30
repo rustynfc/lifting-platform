@@ -7,6 +7,7 @@ script, and - if `solidcraft-cli` is installed - runs them to export the print f
 
     python lifting_platform.py            -> scripts/*.json, ../print/{step,stl,3mf}/*
     python lifting_platform.py --check    -> additionally builds the assembly and checks interferences
+    python lifting_platform.py --designs  -> additionally saves designs/*.sc to open in the SolidCraft app
 
 Only the Python standard library is needed; SolidCraft (https://solidcraft.io) does the modelling.
 The JSON scripts can also be run or opened on their own: `solidcraft-cli run scripts/03_platform.json`.
@@ -656,6 +657,16 @@ def export_parts(paths):
     return report
 
 
+DESIGNS = os.path.join(HERE, "designs")
+
+
+def save_designs(paths):
+    """SolidCraft design files (.sc, with the full feature timeline) to open in the app."""
+    os.makedirs(DESIGNS, exist_ok=True)
+    for name, path in paths.items():
+        cli("run", path, "--save", os.path.join(DESIGNS, f"{name}.sc"), "--quiet", json_out=False)
+
+
 def check_assembly():
     """Builds the assembly in the lowest, middle and highest position and checks for interferences."""
     ok = True
@@ -743,6 +754,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--check", action="store_true", help="build the assembly and check for interferences")
     ap.add_argument("--images", action="store_true", help="render the pictures in ../images")
+    ap.add_argument("--designs", action="store_true", help="save designs/*.sc for the SolidCraft app")
     ap.add_argument("--scripts-only", action="store_true", help="only write the SolidCraft scripts")
     args = ap.parse_args()
 
@@ -760,6 +772,9 @@ def main() -> int:
     ok = True
     if args.check:
         ok = check_assembly()
+    if args.designs:
+        save_designs(paths)
+        print(f"SolidCraft designs written to {DESIGNS}")
     if args.images:
         render_images(paths)
         print(f"images written to {IMAGES}")
