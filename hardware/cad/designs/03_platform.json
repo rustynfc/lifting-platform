@@ -898,10 +898,39 @@
     },
     {
       "id": 14,
+      "name": "Finger notch",
+      "suppressed": false,
+      "param_names": [
+        "d21",
+        "d22"
+      ],
+      "participants": [
+        "Platform"
+      ],
+      "type": "cylinder",
+      "base": [0.0, 43.0, 11.0],
+      "axis": [0.0, 0.0, 1.0],
+      "radius": "(16 mm) / 2",
+      "height": "9",
+      "operation": "cut"
+    },
+    {
+      "id": 15,
+      "name": "Finger notch (front)",
+      "suppressed": false,
+      "type": "mirror",
+      "features": [14],
+      "plane": {
+        "type": "origin",
+        "name": "XZ"
+      }
+    },
+    {
+      "id": 16,
       "name": "Rack slot sketch",
       "suppressed": false,
       "param_names": [
-        "d21"
+        "d23"
       ],
       "type": "sketch",
       "plane": {
@@ -1030,14 +1059,14 @@
       }
     },
     {
-      "id": 15,
+      "id": 17,
       "name": "Rack slot",
       "suppressed": false,
       "param_names": [
-        "d22"
+        "d24"
       ],
       "type": "extrude",
-      "sketch": 14,
+      "sketch": 16,
       "profiles": {
         "type": "all"
       },
@@ -1052,22 +1081,22 @@
       ]
     },
     {
-      "id": 16,
+      "id": 18,
       "name": "Rack slot (left)",
       "suppressed": false,
       "type": "mirror",
-      "features": [15],
+      "features": [17],
       "plane": {
         "type": "origin",
         "name": "YZ"
       }
     },
     {
-      "id": 17,
+      "id": 19,
       "name": "Carrier groove sketch",
       "suppressed": false,
       "param_names": [
-        "d23"
+        "d25"
       ],
       "type": "sketch",
       "plane": {
@@ -1196,14 +1225,14 @@
       }
     },
     {
-      "id": 18,
+      "id": 20,
       "name": "Carrier groove",
       "suppressed": false,
       "param_names": [
-        "d24"
+        "d26"
       ],
       "type": "extrude",
-      "sketch": 17,
+      "sketch": 19,
       "profiles": {
         "type": "all"
       },
@@ -1218,18 +1247,18 @@
       ]
     },
     {
-      "id": 19,
+      "id": 21,
       "name": "Carrier groove (left)",
       "suppressed": false,
       "type": "mirror",
-      "features": [18],
+      "features": [20],
       "plane": {
         "type": "origin",
         "name": "YZ"
       }
     }
   ],
-  "next_id": 20,
+  "next_id": 22,
   "next_component_color_index": 0,
   "print_faces": {
     "Platform": {

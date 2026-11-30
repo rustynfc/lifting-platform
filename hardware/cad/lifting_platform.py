@@ -59,7 +59,8 @@ COL = 10.0                # square column
 COL_POS = 60.0            # column centre at (±COL_POS, ±COL_POS)
 BOSS_H = 10.0             # boss below the cup floor
 BOSS = 18.0
-SOCK_HOLE = 10.25         # press fit of the column in the boss
+SOCK_HOLE = 10.25         # snug fit of the column in the boss (printed holes come out a little small)
+SOCK_FLOOR = 1.5          # closed bottom of the column socket: the column bottoms out on it
 BUSH_OUT = 20.0
 BUSH_HOLE = 10.5          # sliding clearance 0.25 per side
 BUSH_L = 26.0             # bushings point down and dip into cups in the deck plate
@@ -95,11 +96,14 @@ PIN_GAP = 0.3             # axial play of the pinion between the bearing cheeks
 CHEEK_T = 5.0             # bearing cheek thickness
 
 # Motor 28BYJ-48
-XM = 97.0                 # motor flange face (motor to the right of it)
+XM = 96.0                 # motor flange face (motor to the right of it)
+MOTOR_L = 20.0            # motor body behind the flange (19-20 mm depending on the maker)
 BRACKET_T = 3.0
 MOTOR_HOLE_Y, MOTOR_HOLE_Z = 17.5, SHAFT_Z - 8.0   # mounting tab holes, 35 mm apart
-MOTOR_SHAFT_OUT = 11.5    # shaft protrusion from the flange (collar 1.5 + shaft 10)
-COUPLING_L, COUPLING_D = 18.0, 14.0
+MOTOR_SHAFT_OUT = 11.5    # longest shaft protrusion from the flange (collar 1.5 + shaft 9-10)
+COUPLING_L, COUPLING_D = 17.5, 14.0
+COUPLING_SHAFT_DEPTH = 8.0    # D bore for the printed shaft (shaft sits 7.5 mm in it)
+COUPLING_MOTOR_DEPTH = 8.5    # double-D bore for the motor shaft
 
 # Carrier plate for the reader (slides in from front or back, dovetail rails underneath)
 CARR_W = 94.0             # width (passes between the column cups)
@@ -132,8 +136,9 @@ RACK_TIP_Y = RACK_PITCH_Y + MOD
 RACK_ROOT_Y = RACK_PITCH_Y - 1.25 * MOD
 RACK_BACK_Y = RACK_ROOT_Y - RACK_BACK
 RACK_YC = (RACK_BACK_Y + RACK_ROOT_Y) / 2     # middle of the rack back
-U_TEETH_TOP = -(ZP0 - SHAFT_Z) + 4.0       # teeth start here (4 mm reserve at the bottom)
-U_BOTTOM = -(ZP0 + STROKE - SHAFT_Z) - 4.0    # and end here (4 mm reserve at the top)
+# toothing: at both ends of the stroke at least one full tooth lies beyond the contact point
+U_TEETH_TOP = -(ZP0 - SHAFT_Z) + 6.0       # teeth start here (6 mm reserve, platform at the bottom)
+U_BOTTOM = -(ZP0 + STROKE - SHAFT_Z) - 5.0    # and end here (5 mm reserve, platform at the top)
 RACK_L = -U_BOTTOM
 H = RACK_L - ZP0 + COVER_T + 1.5           # base height grows with the stroke
 PCB_BOT = -H + 7.0                         # PCB 7 mm above the table
@@ -148,15 +153,17 @@ SLIDER_T, SLIDER_W = 2.8, 20.0           # shaft retainer slide (inside, left)
 SLIDER_SLOT = SLIDER_T + 0.4             # slot width of the guide (X)
 SLIDER_TOP = -10.2                       # top edge of the slide = upper stop
 SHAFT_X0 = IX0 + SLIDER_SLOT + 0.2       # left shaft end 0.2 mm before the guide
-SHAFT_X1 = COUPLING_X0 + 9.0             # 0.5 mm before the bottom of the coupling bore
+SHAFT_X1 = COUPLING_X0 + COUPLING_SHAFT_DEPTH - 0.5   # 0.5 mm before the bottom of the coupling bore
 
 # Sanity checks
 assert R_P + MOD < -SHAFT_Z - TOP_T - 1.0, "pinion hits the deck plate"
 assert ZP0 - RACK_L > -H + COVER_T + 1.0, "rack hits the cover in the lowest position"
-assert COL_BOT > -H + 20.0, "column bosses reach too deep"
+assert COL_BOT - SOCK_FLOOR > -H + 20.0, "column bosses reach too deep"
 assert -H + 2.5 + 1.0 < PCB_BOT - 2.0, "PCB groove hits the cover"
-assert COUPLING_X0 > RACK_X + PIN_W / 2 + 1.0, "coupling collides with the pinion"
-assert XM + 19.0 <= IX1, "motor does not fit into the base"
+assert COUPLING_X0 >= RACK_X + PIN_W / 2 + PIN_GAP + CHEEK_T + 0.5, "coupling hits the bearing cheek"
+assert COUPLING_L - COUPLING_SHAFT_DEPTH - COUPLING_MOTOR_DEPTH >= 1.0, "no wall between the coupling bores"
+assert XM - MOTOR_SHAFT_OUT >= COUPLING_X1 - COUPLING_MOTOR_DEPTH + 0.5, "motor shaft bottoms out in the coupling"
+assert XM + MOTOR_L + 0.5 <= IX1, "motor does not fit into the base"
 assert COL_TOP >= ZP0 + STROKE, "columns too short for the stroke"
 assert COL_POS - CUP_IN / 2 - CUP_CH > CARR_W / 2 + 1.0, "carrier plate does not pass between the cups"
 assert GROOVE_X + G_WIDE / 2 < COL_POS - CUP_IN / 2 - 2.0, "groove cuts into the cups"
@@ -189,7 +196,7 @@ LEDGE_Z = COVER_TOP + 0.2         # lower edge of the retaining ledge above the 
 PCB_TOP = PCB_BOT + PCB_T
 JAW = 2.5                         # width of the groove jaws (PCB engages 2 mm)
 JAW_Z0 = PCB_BOT - 2.0            # lower edge of the lower jaw
-JAW_LO = PCB_BOT - 0.1            # groove: 0.1 mm clearance below ...
+JAW_LO = PCB_BOT - 0.25           # groove: 0.25 mm below (this face overhangs in print and may sag) ...
 JAW_HI = PCB_TOP + 0.1            # ... and above the PCB
 PART_X0 = PCB_X0 - 5.5            # left end of the partition and grooves (insertion side)
 PART_Y1 = PCB_Y0 - 0.5            # front groove bottom = back of the partition
@@ -236,10 +243,11 @@ def base(s: Script):
     x = y = COL_POS
     co, ci = CUP_IN / 2 + CUP_WALL, CUP_IN / 2
     s.extrude_z("Cup", [rrect(x - co, y - co, x + co, y + co, 3.3 + CUP_WALL)], CUP_FLOOR_Z - CUP_FLOOR, Z_DECK)
-    s.box("Column boss", x - BOSS / 2, x + BOSS / 2, y - BOSS / 2, y + BOSS / 2, COL_BOT, CUP_FLOOR_Z - CUP_FLOOR + OVL)
+    s.box("Column boss", x - BOSS / 2, x + BOSS / 2, y - BOSS / 2, y + BOSS / 2, COL_BOT - SOCK_FLOOR,
+          CUP_FLOOR_Z - CUP_FLOOR + OVL)
     s.extrude_z("Cup pocket", [rrect(x - ci, y - ci, x + ci, y + ci, 3.3)], CUP_FLOOR_Z, 1.0, "cut")
     h = SOCK_HOLE / 2
-    s.box("Column socket", x - h, x + h, y - h, y + h, COL_BOT - 1.0, CUP_FLOOR_Z + 0.5, "cut")
+    s.box("Column socket", x - h, x + h, y - h, y + h, COL_BOT, CUP_FLOOR_Z + 0.5, "cut")   # closed at the bottom
     s.pattern("Cups", ["Cup", "Column boss", "Cup pocket", "Column socket"],
               (-1, 0, 0), 2, 2 * COL_POS, (0, -1, 0), 2, 2 * COL_POS)
     s.chamfer("Cup lead-in", [(cx, cy - ci, 0.0) for cx, cy in COL_XY], CUP_CH)
@@ -363,6 +371,9 @@ def platform(s: Script):
     ww, wh = CARD_W / 2 - CARD_LEDGE, CARD_H / 2 - CARD_LEDGE
     s.extrude_z("Card window", [rrect(-wh, -ww, wh, ww, CARD_R)], z0 - 1.0, zt + 1.0, "cut")
     s.extrude_z("Card pocket", [card_pocket()], z0 + LEDGE_T, zt + 1.0, "cut")
+    # finger notches go all the way through: no unsupported ceiling over them when printing upside down
+    s.cylinder("Finger notch", (0.0, CARD_W / 2, z0 - 1.0), NOTCH_R, PLAT_T + 2.0, op="cut")
+    s.mirror("Finger notch (front)", ["Finger notch"], "XZ")
     # side-open dovetail slot for the rack head (45° at the bottom, vertical above), mirrored to the left
     yc, h0 = RACK_YC, RACK_BACK / 2 + DOVE_CLR
     h1 = h0 + RACK_HEAD
@@ -410,6 +421,8 @@ def retainer(s: Script):
     x0, w = IX0 + 0.2, SLIDER_W / 2
     s.box("Slide", x0, x0 + SLIDER_T, -w, w, z0, z1, "new", body="Shaft retainer")
     s.chamfer("Lead-in chamfer", [(x0 + SLIDER_T / 2, sy * w, z0) for sy in (-1, 1)], 1.5)
+    # ramp towards the cover's insertion side: the cover lifts the slide even if it has dropped onto the table
+    s.chamfer("Cover ramp", [(x0, 0.0, z0)], 2.4, tangent_chain=False)
     s.print_face((x0 + SLIDER_T, 0.0, (z0 + z1) / 2))
     start(s, "Shaft retainer")
 
@@ -506,12 +519,12 @@ def shaft(s: Script):
 
 
 def coupling(s: Script):
-    """Shaft side 9.5 deep (shaft sits 8 mm in it -> 1.5 mm axial play), motor side 7 deep."""
+    """D bore for the printed shaft on the left, double-D bore for the motor shaft on the right."""
     x0, x1 = COUPLING_X0, COUPLING_X1
     s.cylinder("Coupling", (x0, 0.0, SHAFT_Z), COUPLING_D / 2, COUPLING_L, axis="X", op="new", body="Coupling")
-    s.extrude_x("Shaft bore", [d_shape(0.0, SHAFT_Z, SHAFT_R + BORE_CLR, SHAFT_FLAT + BORE_CLR)], x0 - 1.0, x0 + 9.5,
-                "cut")
-    s.extrude_x("Motor bore", [two_flat(0.0, SHAFT_Z, 2.6, 1.6)], x0 + 11.0, x1 + 1.0, "cut")
+    s.extrude_x("Shaft bore", [d_shape(0.0, SHAFT_Z, SHAFT_R + BORE_CLR, SHAFT_FLAT + BORE_CLR)], x0 - 1.0,
+                x0 + COUPLING_SHAFT_DEPTH, "cut")
+    s.extrude_x("Motor bore", [two_flat(0.0, SHAFT_Z, 2.6, 1.6)], x1 - COUPLING_MOTOR_DEPTH, x1 + 1.0, "cut")
     s.print_face((x0, 0.0, SHAFT_Z + 5.5))
     start(s, "Coupling")
 
@@ -573,7 +586,7 @@ def assembly(s: Script):
         s.add("component.activate", component="root")
         s.add("component.metadata.set", component=name, bom_type="purchased")
     s.body = None
-    bought("Motor 28BYJ-48", lambda: s.cylinder("Motor body", (XM, 0.0, MOTOR_HOLE_Z), 14.0, 19.0, axis="X",
+    bought("Motor 28BYJ-48", lambda: s.cylinder("Motor body", (XM, 0.0, MOTOR_HOLE_Z), 14.0, MOTOR_L, axis="X",
                                                  op="new", body="Motor"))
     bought("Controller PCB", lambda: (s.box("PCB", PCB_X0, PCB_X1, PCB_Y0, PCB_Y1, PCB_BOT, PCB_TOP, "new",
                                             body="Controller PCB"),

@@ -1,6 +1,7 @@
 {"commands": [
-  {"command": "solid.box", "params": {"length": 2.8, "width": 20.0, "height": 75.05, "center": [-80.4, 0.0, -47.925], "name": "Slide", "operation": "new", "body_name": "Shaft retainer"}},
-  {"command": "solid.chamfer", "params": {"edges": [[-80.4, -10.0, -85.45], [-80.4, 10.0, -85.45]], "distance": 1.5, "name": "Lead-in chamfer", "body": "Shaft retainer"}},
-  {"command": "body.print_face", "params": {"body": "Shaft retainer", "point": [-79.0, 0.0, -47.925]}},
+  {"command": "solid.box", "params": {"length": 2.8, "width": 20.0, "height": 76.05, "center": [-80.4, 0.0, -48.425], "name": "Slide", "operation": "new", "body_name": "Shaft retainer"}},
+  {"command": "solid.chamfer", "params": {"edges": [[-80.4, -10.0, -86.45], [-80.4, 10.0, -86.45]], "distance": 1.5, "name": "Lead-in chamfer", "body": "Shaft retainer"}},
+  {"command": "solid.chamfer", "params": {"edges": [[-81.8, 0.0, -86.45]], "distance": 2.4, "name": "Cover ramp", "body": "Shaft retainer", "tangent_chain": false}},
+  {"command": "body.print_face", "params": {"body": "Shaft retainer", "point": [-79.0, 0.0, -48.425]}},
   {"command": "appearance.assign", "params": {"bodies": ["Shaft retainer"], "color": "#afa9ec"}}
 ]}

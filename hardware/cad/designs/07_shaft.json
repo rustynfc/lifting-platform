@@ -19,7 +19,7 @@
       "base": [-78.6, 0.0, -20.0],
       "axis": [1.0, 0.0, 0.0],
       "radius": "(8 mm) / 2",
-      "height": "163.1",
+      "height": "161.1",
       "operation": "new_body"
     },
     {
@@ -35,8 +35,8 @@
         "Shaft"
       ],
       "type": "box",
-      "corner": [2.95, 0.0, -24.0],
-      "length": "165.1",
+      "corner": [1.95, 0.0, -24.0],
+      "length": "163.1",
       "width": "10",
       "height": "2",
       "operation": "cut",
@@ -50,7 +50,7 @@
       "body": "Shaft",
       "origin_feature": 2,
       "name": "F2:+z",
-      "point": [93.92141322965145, -90.97141322965145, -23.0],
+      "point": [91.82345005617621, -89.87345005617621, -23.0],
       "certificate": {
         "kind": "lineage"
       }

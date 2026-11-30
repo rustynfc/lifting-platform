@@ -1,6 +1,6 @@
 {"commands": [
-  {"command": "solid.cylinder", "params": {"diameter": 8.0, "height": 163.1, "base": [-78.6, 0.0, -20.0], "axis": "X", "name": "Shaft", "operation": "new", "body_name": "Shaft"}},
-  {"command": "solid.box", "params": {"length": 165.1, "width": 10.0, "height": 2.0, "center": [2.95, 0.0, -24.0], "name": "Flat", "operation": "cut", "targets": ["Shaft"]}},
-  {"command": "body.print_face", "params": {"body": "Shaft", "point": [2.95, 0.0, -23.0]}},
+  {"command": "solid.cylinder", "params": {"diameter": 8.0, "height": 161.1, "base": [-78.6, 0.0, -20.0], "axis": "X", "name": "Shaft", "operation": "new", "body_name": "Shaft"}},
+  {"command": "solid.box", "params": {"length": 163.1, "width": 10.0, "height": 2.0, "center": [1.95, 0.0, -24.0], "name": "Flat", "operation": "cut", "targets": ["Shaft"]}},
+  {"command": "body.print_face", "params": {"body": "Shaft", "point": [1.95, 0.0, -23.0]}},
   {"command": "appearance.assign", "params": {"bodies": ["Shaft"], "color": "#ba7517"}}
 ]}

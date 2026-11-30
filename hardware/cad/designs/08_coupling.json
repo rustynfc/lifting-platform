@@ -16,10 +16,10 @@
         "d2"
       ],
       "type": "cylinder",
-      "base": [75.5, 0.0, -20.0],
+      "base": [75.0, 0.0, -20.0],
       "axis": [1.0, 0.0, 0.0],
       "radius": "(14 mm) / 2",
-      "height": "18",
+      "height": "17.5",
       "operation": "new_body"
     },
     {
@@ -36,7 +36,7 @@
           "type": "origin",
           "name": "YZ"
         },
-        "distance": "74.5"
+        "distance": "74"
       },
       "sketch": {
         "points": [
@@ -98,7 +98,7 @@
         "type": "all"
       },
       "extent": {
-        "distance": "10.5",
+        "distance": "9",
         "convention": "total_distance",
         "direction": "positive"
       },
@@ -121,7 +121,7 @@
           "type": "origin",
           "name": "YZ"
         },
-        "distance": "86.5"
+        "distance": "84"
       },
       "sketch": {
         "points": [
@@ -208,7 +208,7 @@
         "type": "all"
       },
       "extent": {
-        "distance": "8",
+        "distance": "9.5",
         "convention": "total_distance",
         "direction": "positive"
       },
@@ -225,7 +225,7 @@
       "body": "Coupling",
       "origin_feature": 1,
       "name": "F1:bottom",
-      "point": [75.5, 0.0, -20.0],
+      "point": [75.0, 0.0, -20.0],
       "certificate": {
         "kind": "cylinder_cap",
         "high": false

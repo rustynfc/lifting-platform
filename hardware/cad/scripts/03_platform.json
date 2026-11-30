@@ -43,6 +43,8 @@
   {"command": "sketch.line", "params": {"points": [[27.2, -40.0], [27.2, 40.0]]}},
   {"command": "sketch.finish", "params": {}},
   {"command": "solid.extrude", "params": {"sketch": "Card pocket sketch", "distance": 6.5, "name": "Card pocket", "operation": "cut", "targets": ["Platform"]}},
+  {"command": "solid.cylinder", "params": {"diameter": 16.0, "height": 9.0, "base": [0.0, 43.0, 11.0], "axis": "Z", "name": "Finger notch", "operation": "cut", "targets": ["Platform"]}},
+  {"command": "solid.mirror", "params": {"features": ["Finger notch"], "plane": "XZ", "name": "Finger notch (front)"}},
   {"command": "sketch.create", "params": {"plane": "YZ", "offset": 58.8, "name": "Rack slot sketch"}},
   {"command": "sketch.line", "params": {"points": [[-22.025, 11.0], [-13.725, 11.0], [-13.725, 12.0], [-9.725, 16.0], [-9.725, 20.0], [-26.025, 20.0], [-26.025, 16.0], [-22.025, 12.0], [-22.025, 11.0]]}},
   {"command": "sketch.finish", "params": {}},

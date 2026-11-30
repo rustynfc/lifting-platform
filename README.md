@@ -58,7 +58,7 @@ sweeps.
 | 09_carrier_plate | 1 per reader | upside down, smooth top on the bed | PLA, 0.2 mm (smooth PEI sheet gives a nice gluing surface) |
 | 10_shaft_retainer | 1 | flat | PETG, 0.2 mm |
 
-Every part fits a 256 × 256 mm bed on its own (largest part 205 × 150 × 88 mm). PLA is stiff and
+Every part fits a 256 × 256 mm bed on its own (largest part 205 × 150 × 89 mm). PLA is stiff and
 accurate for the structural parts; PETG is tougher and wears better for the gear train.
 **Do not use carbon-fibre filled filaments** (e.g. PA6-CF): they are conductive and detune or
 shield the RF field near the antenna.
@@ -68,6 +68,11 @@ bearing cheeks, Ø 8.5 mm) and in the motor bracket are round. A Bambu P1S/X1 us
 cleanly without support; if the shaft binds, ream the bearing holes with an 8.5 mm drill. With
 `TEARDROP_HOLES = True` in `hardware/cad/lifting_platform.py` they become teardrop holes (45° tip)
 that print without any support, at the cost of about 0.1 mm more play downwards.
+
+Two small overhangs remain and print fine without support on a P1S/X1: the PCB groove floors in
+the base (2.5 mm ledges; the groove has 0.25 mm extra room below the PCB for a little sag) and the
+3 mm card ledge around the window in the platform. Turn on elephant-foot compensation (Bambu
+Studio default 0.15 mm) - the bushings, columns and dovetails are sliding fits.
 
 ## Bill of materials
 
@@ -236,7 +241,7 @@ needed): `pytest python/tests`. Firmware and Python frames are byte-identical.
 The stroke is a free parameter: set `STROKE` in `hardware/cad/lifting_platform.py`, run
 `python lifting_platform.py --check --images` (see [CAD model](#cad-model)) and set `MAX_POSITION_UM` in
 `firmware/src/shared.rs` to the same value. The base grows by exactly the stroke
-(height = stroke + 28 mm); columns and racks get longer, PCB, cover and drive parts stay the same.
+(height = stroke + 29 mm); columns and racks get longer, PCB, cover and drive parts stay the same.
 In practice only the column length limits it – printed lying down, it fits a P1S/X1 bed up to
 well over 200 mm of stroke. In the lowest position the columns protrude above the platform by
 the stroke; in the highest position they are flush.
@@ -245,7 +250,7 @@ the stroke; in the highest position they are flush.
 
 | Parameter | Value | Meaning |
 |---|---|---|
-| `STROKE` | 60 | stroke; base height (= stroke + 28), columns and racks follow |
+| `STROKE` | 60 | stroke; base height (= stroke + 29), columns and racks follow |
 | `READER_H`, `GAP` | 10, 2 | space for carrier + reader, clearance above → platform zero position at 12 |
 | `CARR_W`, `CARR_L`, `CARR_T` | 94, 150, 3 | carrier plate (R8, finger notches on both short sides, symmetric) |
 | `GROOVE_X`, `G_NECK/G_WIDE`, `G_DEPTH` | ±40, 6/11, 4 | dovetail grooves (deck plate and platform) |
@@ -254,7 +259,7 @@ the stroke; in the highest position they are flush.
 | `PLAT_T` | 7 | platform thickness (room for the top grooves) |
 | `CUP_CH`, `BUSH_CH` | 1.5, 1.0 | lead-in chamfers on cups and bushings |
 | `BUSH_HOLE` | 10.5 | sliding clearance of the platform on the 10 × 10 column |
-| `SOCK_HOLE` | 10.25 | press fit of the column in the deck plate |
+| `SOCK_HOLE` | 10.25 | snug fit of the column in its socket (closed at the bottom) |
 | `BORE_CLR` | 0.15 | clearance of the shaft in pinion/coupling |
 | `MOD`, `ZT` | 1.5 / 16 | gearing (pitch diameter 24 mm, ~54 half-steps per mm) |
 | `RACK_T`, `RACK_BACK` | 10, 8 | rack width and back thickness |
