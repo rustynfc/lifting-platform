@@ -21,3 +21,6 @@ hardware/cad/scripts/.tmp_*
 .idea/
 .DS_Store
 Thumbs.db
+
+# SolidCraft save backups
+*.bak

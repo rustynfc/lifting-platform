@@ -674,6 +674,9 @@ def build(paths):
     extra = [{"command": "file.save", "params": {"path": f"../designs/{ASSEMBLY}.json", "format": "json",
                                                  "linked_bodies": False}}]
     run_with(paths[ASSEMBLY], extra, "--out", os.path.join(PRINT, "step", f"{ASSEMBLY}.step"))
+    for f in os.listdir(DESIGNS):              # SolidCraft keeps a backup of every file it overwrites
+        if f.endswith(".bak"):
+            os.unlink(os.path.join(DESIGNS, f))
     return report
 
 
