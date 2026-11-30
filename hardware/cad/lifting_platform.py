@@ -168,6 +168,16 @@ assert PLAT_T - G_DEPTH >= LEDGE_T + 1.0, "platform too thin for the grooves"
 
 # ===================================================================== helpers
 DOWN = (0.0, -1.0)   # teardrop tip towards device -Z = print "up" for the upside-down printed base
+# Horizontal holes in the base (shaft bearings, motor bracket): round, printed with a little support
+# or bridged; True gives teardrop holes with a 45° tip that print without any support.
+TEARDROP_HOLES = False
+
+
+def cross_hole(cx, cy, r):
+    """Hole across the print direction of the base: round, or a teardrop (see TEARDROP_HOLES)."""
+    return teardrop(cx, cy, r, DOWN) if TEARDROP_HOLES else circle(cx, cy, r)
+
+
 COL_XY = [(sx * COL_POS, sy * COL_POS) for sx in (-1, 1) for sy in (-1, 1)]
 SLOT_CLR = 0.5
 Z_DECK = -TOP_T + OVL             # underside of the deck plate (+ overlap) for parts joined to it
@@ -240,7 +250,7 @@ def base(s: Script):
     s.mirror("Rack slot (left)", ["Rack slot"], "YZ")
 
     # walls: shaft hole (left) and USB-C opening (back)
-    s.extrude_x("Shaft hole", [teardrop(0.0, SHAFT_Z, SHAFT_R + 0.25, DOWN)], X0 - 1.0, IX0 + 0.01, "cut")
+    s.extrude_x("Shaft hole", [cross_hole(0.0, SHAFT_Z, SHAFT_R + 0.25)], X0 - 1.0, IX0 + 0.01, "cut")
     uc = sum(SUPERMINI_X) / 2
     s.extrude_y("USB-C opening", [rrect(uc - USB_W / 2, USB_Z0, uc + USB_W / 2, USB_Z1, 2.5)], IY1 - 1.0, Y1 + 1.0,
                 "cut")
@@ -256,7 +266,7 @@ def base(s: Script):
     z_bot = SHAFT_Z - R_P - MOD - 4.5
     cheek = poly([(20.0, Z_DECK), (11.0, SHAFT_Z), (11.0, z_bot), (-9.0, z_bot), (-11.0, SHAFT_Z - 11.0),
                   (-11.0, SHAFT_Z), (-20.0, Z_DECK)])
-    hole = teardrop(0.0, SHAFT_Z, SHAFT_R + 0.25, DOWN)
+    hole = cross_hole(0.0, SHAFT_Z, SHAFT_R + 0.25)
     a = PIN_W / 2 + PIN_GAP
     s.extrude_x("Bearing cheek (inner)", [cheek, hole], RACK_X - a - CHEEK_T, RACK_X - a)
     s.extrude_x("Bearing cheek (outer)", [cheek, hole], RACK_X + a, RACK_X + a + CHEEK_T)
@@ -271,9 +281,9 @@ def base(s: Script):
 
     # motor bracket with shaft and screw holes, two ribs mirrored front/back
     s.extrude_x("Motor bracket", [rect(-25.0, MOTOR_HOLE_Z - 8.0, 25.0, Z_DECK),
-                                  teardrop(0.0, SHAFT_Z, 5.0, DOWN),
-                                  teardrop(-MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7, DOWN),
-                                  teardrop(MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7, DOWN)], XM - BRACKET_T, XM)
+                                  cross_hole(0.0, SHAFT_Z, 5.0),
+                                  cross_hole(-MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7),
+                                  cross_hole(MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7)], XM - BRACKET_T, XM)
     rib = poly([(XM - BRACKET_T + OVL, Z_DECK), (XM - BRACKET_T - 11.0, Z_DECK), (XM - BRACKET_T + OVL, MOTOR_HOLE_Z - 6.0)])
     s.extrude_y("Motor rib (outer)", [rib], 22.0, 25.0)
     s.extrude_y("Motor rib (inner)", [rib], 9.5, 12.5)

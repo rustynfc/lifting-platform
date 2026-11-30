@@ -41,7 +41,7 @@ sweeps.
 
 ![Section](hardware/images/section_front.png)
 
-## Printed parts (no supports needed)
+## Printed parts
 
 ![Printed parts](hardware/images/print_parts.png)
 
@@ -61,7 +61,13 @@ sweeps.
 Every part fits a 256 × 256 mm bed on its own (largest part 205 × 150 × 88 mm). PLA is stiff and
 accurate for the structural parts; PETG is tougher and wears better for the gear train.
 **Do not use carbon-fibre filled filaments** (e.g. PA6-CF): they are conductive and detune or
-shield the RF field near the antenna. Holes across the print direction are teardrop-shaped.
+shield the RF field near the antenna.
+
+Only the base may need a little support: the horizontal holes for the shaft (left wall and the four
+bearing cheeks, Ø 8.5 mm) and in the motor bracket are round. A Bambu P1S/X1 usually bridges them
+cleanly without support; if the shaft binds, ream the bearing holes with an 8.5 mm drill. With
+`TEARDROP_HOLES = True` in `hardware/cad/lifting_platform.py` they become teardrop holes (45° tip)
+that print without any support, at the cost of about 0.1 mm more play downwards.
 
 ## Bill of materials
 

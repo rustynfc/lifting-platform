@@ -677,54 +677,23 @@
             "fixed": true
           },
           {
-            "id": "a1.center",
+            "id": "c1.center",
             "pos": [0.0, -20.0],
-            "fixed": false
-          },
-          {
-            "id": "a1.start",
-            "pos": [3.005204, -23.005204],
-            "fixed": false
-          },
-          {
-            "id": "a1.end",
-            "pos": [-3.005204, -23.005204],
-            "fixed": false
-          },
-          {
-            "id": "l1.end",
-            "pos": [0.0, -26.010408],
             "fixed": false
           }
         ],
         "curves": [
           {
-            "id": "a1",
-            "type": "arc",
+            "id": "c1",
+            "type": "circle",
             "c": 1,
-            "a": 2,
-            "b": 3,
-            "construction": false
-          },
-          {
-            "id": "l1",
-            "type": "line",
-            "a": 3,
-            "b": 4,
-            "construction": false
-          },
-          {
-            "id": "l2",
-            "type": "line",
-            "a": 4,
-            "b": 2,
+            "r": 4.25,
             "construction": false
           }
         ],
         "constraints": [],
         "counters": {
-          "a": 1,
-          "l": 2
+          "c": 1
         }
       }
     },
@@ -1206,23 +1175,8 @@
             "fixed": false
           },
           {
-            "id": "a1.center",
+            "id": "c1.center",
             "pos": [0.0, -20.0],
-            "fixed": false
-          },
-          {
-            "id": "a1.start",
-            "pos": [3.005204, -23.005204],
-            "fixed": false
-          },
-          {
-            "id": "a1.end",
-            "pos": [-3.005204, -23.005204],
-            "fixed": false
-          },
-          {
-            "id": "l8.end",
-            "pos": [0.0, -26.010408],
             "fixed": false
           }
         ],
@@ -1277,32 +1231,17 @@
             "construction": false
           },
           {
-            "id": "a1",
-            "type": "arc",
+            "id": "c1",
+            "type": "circle",
             "c": 9,
-            "a": 10,
-            "b": 11,
-            "construction": false
-          },
-          {
-            "id": "l8",
-            "type": "line",
-            "a": 11,
-            "b": 12,
-            "construction": false
-          },
-          {
-            "id": "l9",
-            "type": "line",
-            "a": 12,
-            "b": 10,
+            "r": 4.25,
             "construction": false
           }
         ],
         "constraints": [],
         "counters": {
-          "a": 1,
-          "l": 9
+          "c": 1,
+          "l": 7
         }
       }
     },
@@ -1435,23 +1374,8 @@
             "fixed": false
           },
           {
-            "id": "a1.center",
+            "id": "c1.center",
             "pos": [0.0, -20.0],
-            "fixed": false
-          },
-          {
-            "id": "a1.start",
-            "pos": [3.005204, -23.005204],
-            "fixed": false
-          },
-          {
-            "id": "a1.end",
-            "pos": [-3.005204, -23.005204],
-            "fixed": false
-          },
-          {
-            "id": "l8.end",
-            "pos": [0.0, -26.010408],
             "fixed": false
           }
         ],
@@ -1506,32 +1430,17 @@
             "construction": false
           },
           {
-            "id": "a1",
-            "type": "arc",
+            "id": "c1",
+            "type": "circle",
             "c": 9,
-            "a": 10,
-            "b": 11,
-            "construction": false
-          },
-          {
-            "id": "l8",
-            "type": "line",
-            "a": 11,
-            "b": 12,
-            "construction": false
-          },
-          {
-            "id": "l9",
-            "type": "line",
-            "a": 12,
-            "b": 10,
+            "r": 4.25,
             "construction": false
           }
         ],
         "constraints": [],
         "counters": {
-          "a": 1,
-          "l": 9
+          "c": 1,
+          "l": 7
         }
       }
     },
@@ -1865,63 +1774,18 @@
             "fixed": false
           },
           {
-            "id": "a1.center",
+            "id": "c1.center",
             "pos": [0.0, -20.0],
             "fixed": false
           },
           {
-            "id": "a1.start",
-            "pos": [3.535534, -23.535534],
-            "fixed": false
-          },
-          {
-            "id": "a1.end",
-            "pos": [-3.535534, -23.535534],
-            "fixed": false
-          },
-          {
-            "id": "l5.end",
-            "pos": [0.0, -27.071068],
-            "fixed": false
-          },
-          {
-            "id": "a2.center",
+            "id": "c2.center",
             "pos": [-17.5, -28.0],
             "fixed": false
           },
           {
-            "id": "a2.start",
-            "pos": [-16.297918, -29.202082],
-            "fixed": false
-          },
-          {
-            "id": "a2.end",
-            "pos": [-18.702082, -29.202082],
-            "fixed": false
-          },
-          {
-            "id": "l7.end",
-            "pos": [-17.5, -30.404163],
-            "fixed": false
-          },
-          {
-            "id": "a3.center",
+            "id": "c3.center",
             "pos": [17.5, -28.0],
-            "fixed": false
-          },
-          {
-            "id": "a3.start",
-            "pos": [18.702082, -29.202082],
-            "fixed": false
-          },
-          {
-            "id": "a3.end",
-            "pos": [16.297918, -29.202082],
-            "fixed": false
-          },
-          {
-            "id": "l9.end",
-            "pos": [17.5, -30.404163],
             "fixed": false
           }
         ],
@@ -1955,69 +1819,24 @@
             "construction": false
           },
           {
-            "id": "a1",
-            "type": "arc",
+            "id": "c1",
+            "type": "circle",
             "c": 5,
-            "a": 6,
-            "b": 7,
+            "r": 5.0,
             "construction": false
           },
           {
-            "id": "l5",
-            "type": "line",
-            "a": 7,
-            "b": 8,
+            "id": "c2",
+            "type": "circle",
+            "c": 6,
+            "r": 1.7,
             "construction": false
           },
           {
-            "id": "l6",
-            "type": "line",
-            "a": 8,
-            "b": 6,
-            "construction": false
-          },
-          {
-            "id": "a2",
-            "type": "arc",
-            "c": 9,
-            "a": 10,
-            "b": 11,
-            "construction": false
-          },
-          {
-            "id": "l7",
-            "type": "line",
-            "a": 11,
-            "b": 12,
-            "construction": false
-          },
-          {
-            "id": "l8",
-            "type": "line",
-            "a": 12,
-            "b": 10,
-            "construction": false
-          },
-          {
-            "id": "a3",
-            "type": "arc",
-            "c": 13,
-            "a": 14,
-            "b": 15,
-            "construction": false
-          },
-          {
-            "id": "l9",
-            "type": "line",
-            "a": 15,
-            "b": 16,
-            "construction": false
-          },
-          {
-            "id": "l10",
-            "type": "line",
-            "a": 16,
-            "b": 14,
+            "id": "c3",
+            "type": "circle",
+            "c": 7,
+            "r": 1.7,
             "construction": false
           }
         ],
@@ -2044,9 +1863,9 @@
           }
         ],
         "counters": {
-          "a": 3,
+          "c": 3,
           "k": 4,
-          "l": 10,
+          "l": 4,
           "p": 4
         }
       }
