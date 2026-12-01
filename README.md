@@ -175,7 +175,8 @@ via the finger notches or push it out from below through the window.
   `Event`s (`Homed`, `MoveDone`, `Stopped`) as soon as a move has finished.
 - Positions are integers in µm and targets are absolute, so every command can safely be repeated
   when a response is missing (the Python package does this automatically).
-- Extending: only add commands/fields, never reuse field numbers. For incompatible changes bump
+- Extending: only add commands/fields, never reuse field numbers, and regenerate the Python
+  module (`uv run scripts/gen_proto.py` in `python/`). For incompatible changes bump
   `PROTOCOL_VERSION` in `firmware/src/shared.rs` and `python/src/lifting_platform/client.py`.
 
 ## Firmware
@@ -212,7 +213,14 @@ and `add_protoc_arg` / `into_writer` (micropb-gen / micropb). A fresh project fr
 
 ## Python
 
-The host side is a [uv](https://docs.astral.sh/uv/) project (`winget install astral-sh.uv`,
+The host package is published on PyPI as `lifting-platform`; to only use the device:
+
+```
+pip install lifting-platform        # or: uv add lifting-platform
+lifting-platform info
+```
+
+To work on it in this repository: the host side is a [uv](https://docs.astral.sh/uv/) project (`winget install astral-sh.uv`,
 `brew install uv`, or see the uv docs). uv picks the Python version from `python/.python-version`
 (3.12) and installs it if needed, so the system Python does not matter. Run everything from
 `python/`:
@@ -224,15 +232,24 @@ uv run lifting-platform info
 uv run lifting-platform home
 uv run lifting-platform move 12.5
 uv run lifting-platform sweep 0 60 1
-uv run python -m lifting_platform.gen      # after every change to proto/lifting_platform.proto
+uv run scripts/gen_proto.py                # after every change to proto/lifting_platform.proto
+uv run pytest
+uv build                                   # wheel and sdist in python/dist/
 ```
 
 `uv run` syncs the environment by itself, so `uv sync` is optional. The default `dev` dependency
-group contains `grpcio-tools` (generates `lifting_platform_pb2.py`) and `pytest`.
-`lifting_platform_pb2.py` is generated automatically on first import as long as the package lives
-inside the repository (or `LIFTING_PLATFORM_PROTO` points to the .proto file); `gen` is only
-needed to refresh it after the .proto changed. Add dependencies with `uv add <package>` and
-commit `uv.lock`.
+group contains `grpcio-tools` and `pytest`; neither is needed by the published package.
+
+`python/src/lifting_platform/lifting_platform_pb2.py` is generated from the .proto file and
+**checked in**, so the package needs only the protobuf runtime. After changing the .proto, run
+`uv run scripts/gen_proto.py` and commit the result; `tests/test_proto.py` fails while the two
+are out of sync. `grpcio-tools` is pinned (1.86.0, protoc for protobuf 7.35.1) because the
+generated module requires a protobuf runtime at least as new as its generator: when bumping it,
+regenerate and raise the `protobuf` minimum in `pyproject.toml` to match. Add dependencies with
+`uv add <package>` and commit `uv.lock`.
+
+**Publishing:** bump `version` in `python/pyproject.toml`, then `uv build` and `uv publish`
+(needs a PyPI API token).
 
 In your own scripts (run them with `uv run my_script.py` from `python/`):
 

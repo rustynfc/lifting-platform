@@ -10,8 +10,6 @@ venv/
 build/
 dist/
 .pytest_cache/
-# generated from proto/lifting_platform.proto
-python/src/lifting_platform/lifting_platform_pb2.py
 
 # temporary build scripts
 hardware/cad/scripts/.tmp_*

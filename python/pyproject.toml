@@ -1,28 +1,54 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "lifting-platform"
 version = "0.1.0"
-description = "Host control for the Lifting Platform (protobuf over USB, ESP32-C3)"
+description = "Host control for the Lifting Platform, a USB test fixture that moves an NFC card over a reader (protobuf over USB, ESP32-C3)"
 readme = "README.md"
-license = {text = "MIT OR Apache-2.0"}
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+authors = [{ name = "Tim Rid" }]
 requires-python = ">=3.10"
+keywords = ["nfc", "rfid", "test fixture", "stepper", "esp32", "protobuf", "read range"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering",
+  "Topic :: System :: Hardware",
+]
 dependencies = [
   "pyserial>=3.5",
-  "protobuf>=5.26",
+  # lifting_platform_pb2.py is generated with protobuf 7.35.1 and checks the runtime version on import
+  "protobuf>=7.35.1,<8",
 ]
 
-[dependency-groups]
-# installed automatically by `uv sync` / `uv run` (default group)
-dev = [
-  "grpcio-tools>=1.62",  # generates lifting_platform_pb2.py from ../proto/lifting_platform.proto
-  "pytest>=8",
-]
+[project.urls]
+Homepage = "https://github.com/timrid/lifting-platform"
+Repository = "https://github.com/timrid/lifting-platform"
+Issues = "https://github.com/timrid/lifting-platform/issues"
 
 [project.scripts]
 lifting-platform = "lifting_platform.__main__:main"
+
+[dependency-groups]
+# installed automatically by `uv sync` / `uv run` (default group), not part of the published package
+dev = [
+  # scripts/gen_proto.py: regenerates lifting_platform_pb2.py from ../proto/lifting_platform.proto.
+  # Pinned: 1.86.0 bundles protoc for protobuf 7.35.1 - bump the protobuf minimum above together with it.
+  "grpcio-tools==1.86.0",
+  "pytest>=8",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
