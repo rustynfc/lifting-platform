@@ -1,6 +1,6 @@
 # lifting-platform
 
-Host-side Python package for the [Lifting Platform](https://github.com/timrid/lifting-platform):
+Host-side Python package for the [Lifting Platform](https://github.com/rustynfc/lifting-platform):
 a 3D-printed USB test fixture that moves an NFC card (or a second reader) from 0 to 65 mm over a
 reader antenna with ~0.02 mm resolution, e.g. to measure read ranges. The device is an
 ESP32-C3 SuperMini driving a 28BYJ-48 stepper; it speaks protobuf in COBS + CRC-32 frames over

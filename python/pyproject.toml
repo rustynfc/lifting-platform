@@ -34,9 +34,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/timrid/lifting-platform"
-Repository = "https://github.com/timrid/lifting-platform"
-Issues = "https://github.com/timrid/lifting-platform/issues"
+Homepage = "https://github.com/rustynfc/lifting-platform"
+Repository = "https://github.com/rustynfc/lifting-platform"
+Issues = "https://github.com/rustynfc/lifting-platform/issues"
 
 [project.scripts]
 lifting-platform = "lifting_platform.__main__:main"
