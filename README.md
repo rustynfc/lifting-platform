@@ -191,7 +191,9 @@ cargo run --release        # builds and flashes (no monitor - the port speaks th
 - Homing drives stroke + 3 mm down against the mechanical hard stop (bushings on the cup floor).
   The motor skips a few steps there, which is harmless (< 3 N at the pinion). No end switch needed.
 - After each move the coils are switched off; the gearbox holds the platform (`SetHold` changes this).
-- Adjust in `src/shared.rs`: `MAX_POSITION_UM` (= stroke), `DIR_UP` (direction), speeds.
+- Adjust in `src/shared.rs`: `MAX_POSITION_UM` (travel limit), `DIR_UP` (direction), speeds.
+  `MAX_POSITION_UM` is 65 mm, 5 mm above the CAD stroke: the racks carry 5 mm of extra teeth,
+  and 65 mm was tested on the device. Beyond that the racks run out of the pinions.
 
 Note on library versions: the esp-rs crates change their APIs between release trains. The code
 targets the April 2026 train (esp-hal 1.1, esp-rtos 0.3, esp-bootloader-esp-idf 0.5). If the

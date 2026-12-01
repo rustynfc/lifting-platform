@@ -16,8 +16,10 @@ pub const PROTOCOL_VERSION: u32 = 1;
 pub const STEPS_PER_REV: i64 = 4076;
 /// Travel per pinion revolution in nm: π · 24 mm pitch diameter = 75.398224 mm.
 pub const NM_PER_REV: i64 = 75_398_224;
-/// Maximum stroke in µm (must match the CAD parameter STROKE).
-pub const MAX_POSITION_UM: i32 = 60_000;
+/// Maximum travel in µm. The CAD stroke is 60 mm (`STROKE`), but the racks have a 5 mm tooth
+/// reserve beyond it; 65 mm was tested on the device and runs cleanly. Do not go higher: at
+/// ~65 mm the rack teeth end and the racks leave the pinions.
+pub const MAX_POSITION_UM: i32 = 65_000;
 /// Homing: drive this far down (stroke + 3 mm); at the hard stop the motor skips steps.
 pub const HOMING_EXTRA_UM: i32 = 3_000;
 
@@ -27,7 +29,7 @@ pub const SPEED_MAX: u32 = 1000;
 pub const SPEED_HOMING: u32 = 600; // slower = more torque at the hard stop
 
 /// Motor direction: set to -1 if the platform moves down when it should move up.
-pub const DIR_UP: i8 = 1;
+pub const DIR_UP: i8 = -1;
 
 pub fn um_to_steps(um: i32) -> i32 {
     // steps = µm · 1000 · STEPS_PER_REV / NM_PER_REV, rounded
