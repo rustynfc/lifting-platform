@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "02_bottom_cover",
   "units": "mm",
   "params": [],
@@ -9,6 +9,9 @@
       "name": "Plate",
       "suppressed": false,
       "body_names": [
+        "Bottom cover"
+      ],
+      "requested_body_names": [
         "Bottom cover"
       ],
       "param_names": [
@@ -258,8 +261,8 @@
       "edge_refs": [
         {
           "dir": [0.0, 1.0, 0.0],
-          "min": [-85.0, -71.75, -89.00000000000003],
-          "max": [116.75000000000003, 71.75, -86.5]
+          "min": [-85.0, -71.75000000000001, -89.00000000000003],
+          "max": [116.75, 71.75, -86.5]
         }
       ],
       "edge_names": [

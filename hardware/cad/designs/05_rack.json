@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "05_rack",
   "units": "mm",
   "params": [],
@@ -946,6 +946,9 @@
       "name": "Rack",
       "suppressed": false,
       "body_names": [
+        "Rack"
+      ],
+      "requested_body_names": [
         "Rack"
       ],
       "param_names": [

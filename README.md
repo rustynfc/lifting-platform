@@ -26,9 +26,12 @@ sweeps.
 
 - The base holds the reader on an exchangeable **carrier plate** that slides into two dovetail
   grooves in the deck plate, from the front or the back. 10 mm are reserved for carrier plate +
-  reader PCB, with 2 mm clearance to the platform in its lowest position.
+  reader PCB, with 2 mm clearance to the platform in its lowest position. Four spring tongues
+  with a small 45° ridge click into the top edge chamfer of the base (or of the platform) and
+  centre the plate.
 - The **platform** runs on four fixed square columns. Its bushings point downwards and dip into
-  chamfered cups in the deck plate; the cup floor is the mechanical hard stop used for homing.
+  chamfered cups in the deck plate with 1.1 mm play per side: only the columns guide, the cup
+  floor is the mechanical hard stop used for homing.
 - Two identical **racks** are slid sideways into dovetail slots on the platform (a shoulder
   carries the platform, the dovetail head stops it lifting off) and mesh with two **pinions**
   on a common D-shaft, so the platform always stays level.
@@ -64,10 +67,11 @@ accurate for the structural parts; PETG is tougher and wears better for the gear
 shield the RF field near the antenna.
 
 Only the base may need a little support: the horizontal holes for the shaft (left wall and the four
-bearing cheeks, Ø 8.5 mm) and in the motor bracket are round. A Bambu P1S/X1 usually bridges them
+bearing cheeks, Ø 8.5 mm) are round. A Bambu P1S/X1 usually bridges them
 cleanly without support; if the shaft binds, ream the bearing holes with an 8.5 mm drill. With
 `TEARDROP_HOLES = True` in `hardware/cad/lifting_platform.py` they become teardrop holes (45° tip)
-that print without any support, at the cost of about 0.1 mm more play downwards.
+that print without any support, at the cost of about 0.1 mm more play downwards. The motor
+bracket has a slot open to the bottom instead of a hole and needs no support.
 
 Two small overhangs remain and print fine without support on a P1S/X1: the PCB groove floors in
 the base (2.5 mm ledges; the groove has 0.25 mm extra room below the PCB for a little sag) and the
@@ -89,8 +93,9 @@ Studio default 0.15 mm) - the bushings, columns and dovetails are sliding fits.
 1. **Columns**: push them from the top through the four cups of the deck plate into the bosses
    in the cup floor until they bottom out (13 mm insertion depth). Too tight: file the boss
    slightly; too loose: a drop of superglue.
-2. **Motor**: mount it from the right to the motor bracket (flange against the bracket, body
-   below the shaft) with 2 × M3 × 8 and nuts.
+2. **Motor**: bring it in from below on the right of the motor bracket and push its shaft up
+   into the slot of the bracket (flange against the bracket, body below the shaft); fix it with
+   2 × M3 × 8 and nuts. There is not enough room to thread the shaft in sideways.
 3. **Coupling**: push the side with the two flats onto the motor shaft.
 4. **Pinions**: slide them from the front/below between the two bearing cheeks on the left and
    on the right (flat of the bore pointing down, both the same way).
@@ -115,12 +120,14 @@ Studio default 0.15 mm) - the bushings, columns and dovetails are sliding fits.
 8. **Reader**: stick it onto a carrier plate (double-sided tape) and slide the plate with its
    rails into the two grooves of the deck plate – **from the front or the back, either way
    round**, the plate is mirror-symmetric. Correct position: flush with the housing front and
-   back (150 mm = housing depth). Push it out from the other side or pull at one of the finger
-   notches. Carrier plate (3 mm) + reader PCB with components: max. 10 mm. Route the cable out at
+   back (150 mm = housing depth); the plate clicks in there. Push it out from the other side or
+   pull at one of the finger notches. Carrier plate (2.5 mm) + reader PCB with components:
+   max. 10 mm. Keep the spring tongues at both ends free (reader at most ~105 mm long, no tape
+   on the tongues). Route the cable out at
    the front or the side below the platform.
    For card emulation, slide a second carrier plate **onto the platform** the same way (same
-   grooves, also from both sides; there it protrudes 1 mm at the front and back). The card
-   pocket is then covered.
+   grooves, also from both sides; there it protrudes 1 mm at the front and back and clicks in
+   behind the platform edges). The card pocket is then covered.
 9. **PCB**: wire it (see below) and route the motor cable through the passage in the partition.
    Lay the device on its side and slide the PCB, components up, **from the left** into the two
    grooves (front at the partition, back at the rear wall) until it stops at the right wall. The
@@ -264,11 +271,13 @@ the stroke; in the highest position they are flush.
 |---|---|---|
 | `STROKE` | 60 | stroke; base height (= stroke + 29), columns and racks follow |
 | `READER_H`, `GAP` | 10, 2 | space for carrier + reader, clearance above → platform zero position at 12 |
-| `CARR_W`, `CARR_L`, `CARR_T` | 94, 150, 3 | carrier plate (R8, finger notches on both short sides, symmetric) |
+| `CARR_W`, `CARR_L`, `CARR_T` | 100, 150, 2.5 | carrier plate (R8, finger notches on both short sides, symmetric) |
 | `GROOVE_X`, `G_NECK/G_WIDE`, `G_DEPTH` | ±40, 6/11, 4 | dovetail grooves (deck plate and platform) |
-| `KEY_CLR` | 0.2 | clearance of the rails in the groove, per side |
+| `KEY_CLR` | 0.3 | clearance of the carrier rails in the groove, per side |
+| `DET_*` | | carrier detents: tongue 6 × 20 mm, 1.5 thick, ridge 0.6 high pressing 0.3 mm into the base chamfer |
 | `G_RIB_W/H` | 14 × 5 | reinforcing rib below each deck plate groove |
 | `PLAT_T` | 7 | platform thickness (room for the top grooves) |
+| `BUSH_OUT`, `CUP_IN` | 18.4, 20.6 | bushing outside and cup opening: 1.1 mm play per side, 0.8 mm from bushing to carrier plate |
 | `CUP_CH`, `BUSH_CH` | 1.5, 1.0 | lead-in chamfers on cups and bushings |
 | `BUSH_HOLE` | 10.5 | sliding clearance of the platform on the 10 × 10 column |
 | `SOCK_HOLE` | 10.25 | snug fit of the column in its socket (closed at the bottom) |
@@ -327,7 +336,9 @@ face lays each part into its print orientation for the STL/3MF export.
 pair of parts for collisions at each step (the rack-and-pinion link moves the platform along), and
 computes the exact overlap of all parts at the bottom, middle and top position. It must report no
 collision. Parts that rest on each other by design (platform on the cup floors, racks in the
-platform, carrier plate on the deck) are listed separately.
+platform, carrier plate on the deck) are listed separately. The detent ridges of the carrier plate
+press 0.3 mm into the base chamfer on purpose (spring preload); the check computes this overlap
+and does not count it as a collision.
 
 ## License
 

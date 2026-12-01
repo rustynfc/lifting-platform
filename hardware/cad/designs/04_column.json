@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "04_column",
   "units": "mm",
   "params": [],
@@ -9,6 +9,9 @@
       "name": "Column",
       "suppressed": false,
       "body_names": [
+        "Column"
+      ],
+      "requested_body_names": [
         "Column"
       ],
       "param_names": [

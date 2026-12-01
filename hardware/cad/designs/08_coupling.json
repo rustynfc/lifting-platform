@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "08_coupling",
   "units": "mm",
   "params": [],
@@ -9,6 +9,9 @@
       "name": "Coupling",
       "suppressed": false,
       "body_names": [
+        "Coupling"
+      ],
+      "requested_body_names": [
         "Coupling"
       ],
       "param_names": [

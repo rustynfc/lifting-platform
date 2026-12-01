@@ -85,6 +85,7 @@
   {"command": "sketch.circle.center", "params": {"center": [17.5, -28.0], "diameter": 3.4}},
   {"command": "sketch.finish", "params": {}},
   {"command": "solid.extrude", "params": {"sketch": "Motor bracket sketch", "distance": 3.0, "name": "Motor bracket", "operation": "join", "targets": ["Base"]}},
+  {"command": "solid.box", "params": {"length": 5.0, "width": 10.0, "height": 17.0, "center": [94.5, 0.0, -28.5], "name": "Motor shaft slot", "operation": "cut", "targets": ["Base"]}},
   {"command": "sketch.create", "params": {"plane": "XZ", "offset": 22.0, "name": "Motor rib (outer) sketch"}},
   {"command": "sketch.line", "params": {"points": [[93.5, 4.5], [82.0, 4.5], [93.5, 34.0], [93.5, 4.5]]}},
   {"command": "sketch.finish", "params": {}},

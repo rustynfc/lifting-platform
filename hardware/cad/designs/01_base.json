@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "01_base",
   "units": "mm",
   "params": [],
@@ -9,6 +9,9 @@
       "name": "Housing",
       "suppressed": false,
       "body_names": [
+        "Base"
+      ],
+      "requested_body_names": [
         "Base"
       ],
       "param_names": [
@@ -1922,10 +1925,30 @@
     },
     {
       "id": 39,
+      "name": "Motor shaft slot",
+      "suppressed": false,
+      "param_names": [
+        "d54",
+        "d55",
+        "d56"
+      ],
+      "participants": [
+        "Base"
+      ],
+      "type": "box",
+      "corner": [94.5, 0.0, -28.5],
+      "length": "5",
+      "width": "10",
+      "height": "17",
+      "operation": "cut",
+      "centred": true
+    },
+    {
+      "id": 40,
       "name": "Motor rib (outer) sketch",
       "suppressed": false,
       "param_names": [
-        "d54"
+        "d57"
       ],
       "type": "sketch",
       "plane": {
@@ -1994,14 +2017,14 @@
       }
     },
     {
-      "id": 40,
+      "id": 41,
       "name": "Motor rib (outer)",
       "suppressed": false,
       "param_names": [
-        "d55"
+        "d58"
       ],
       "type": "extrude",
-      "sketch": 39,
+      "sketch": 40,
       "profiles": {
         "type": "all"
       },
@@ -2016,11 +2039,11 @@
       ]
     },
     {
-      "id": 41,
+      "id": 42,
       "name": "Motor rib (inner) sketch",
       "suppressed": false,
       "param_names": [
-        "d56"
+        "d59"
       ],
       "type": "sketch",
       "plane": {
@@ -2089,14 +2112,14 @@
       }
     },
     {
-      "id": 42,
+      "id": 43,
       "name": "Motor rib (inner)",
       "suppressed": false,
       "param_names": [
-        "d57"
+        "d60"
       ],
       "type": "extrude",
-      "sketch": 41,
+      "sketch": 42,
       "profiles": {
         "type": "all"
       },
@@ -2111,24 +2134,24 @@
       ]
     },
     {
-      "id": 43,
+      "id": 44,
       "name": "Motor ribs (front)",
       "suppressed": false,
       "type": "mirror",
-      "features": [40, 42],
+      "features": [41, 43],
       "plane": {
         "type": "origin",
         "name": "XZ"
       }
     },
     {
-      "id": 44,
+      "id": 45,
       "name": "Retainer rail",
       "suppressed": false,
       "param_names": [
-        "d58",
-        "d59",
-        "d60"
+        "d61",
+        "d62",
+        "d63"
       ],
       "participants": [
         "Base"
@@ -2142,13 +2165,13 @@
       "centred": true
     },
     {
-      "id": 45,
+      "id": 46,
       "name": "Retainer lip",
       "suppressed": false,
       "param_names": [
-        "d61",
-        "d62",
-        "d63"
+        "d64",
+        "d65",
+        "d66"
       ],
       "participants": [
         "Base"
@@ -2162,24 +2185,24 @@
       "centred": true
     },
     {
-      "id": 46,
+      "id": 47,
       "name": "Retainer guide (front)",
       "suppressed": false,
       "type": "mirror",
-      "features": [44, 45],
+      "features": [45, 46],
       "plane": {
         "type": "origin",
         "name": "XZ"
       }
     },
     {
-      "id": 47,
+      "id": 48,
       "name": "Retainer stop",
       "suppressed": false,
       "param_names": [
-        "d64",
-        "d65",
-        "d66"
+        "d67",
+        "d68",
+        "d69"
       ],
       "participants": [
         "Base"
@@ -2193,13 +2216,13 @@
       "centred": true
     },
     {
-      "id": 48,
+      "id": 49,
       "name": "PCB partition",
       "suppressed": false,
       "param_names": [
-        "d67",
-        "d68",
-        "d69"
+        "d70",
+        "d71",
+        "d72"
       ],
       "participants": [
         "Base"
@@ -2213,13 +2236,13 @@
       "centred": true
     },
     {
-      "id": 49,
+      "id": 50,
       "name": "Cable passage",
       "suppressed": false,
       "param_names": [
-        "d70",
-        "d71",
-        "d72"
+        "d73",
+        "d74",
+        "d75"
       ],
       "participants": [
         "Base"
@@ -2233,13 +2256,13 @@
       "centred": true
     },
     {
-      "id": 50,
+      "id": 51,
       "name": "PCB groove front (lower)",
       "suppressed": false,
       "param_names": [
-        "d73",
-        "d74",
-        "d75"
+        "d76",
+        "d77",
+        "d78"
       ],
       "participants": [
         "Base"
@@ -2253,11 +2276,11 @@
       "centred": true
     },
     {
-      "id": 51,
+      "id": 52,
       "name": "PCB groove front (upper) sketch",
       "suppressed": false,
       "param_names": [
-        "d76"
+        "d79"
       ],
       "type": "sketch",
       "plane": {
@@ -2338,14 +2361,14 @@
       }
     },
     {
-      "id": 52,
+      "id": 53,
       "name": "PCB groove front (upper)",
       "suppressed": false,
       "param_names": [
-        "d77"
+        "d80"
       ],
       "type": "extrude",
-      "sketch": 51,
+      "sketch": 52,
       "profiles": {
         "type": "all"
       },
@@ -2360,13 +2383,13 @@
       ]
     },
     {
-      "id": 53,
+      "id": 54,
       "name": "PCB groove back (lower)",
       "suppressed": false,
       "param_names": [
-        "d78",
-        "d79",
-        "d80"
+        "d81",
+        "d82",
+        "d83"
       ],
       "participants": [
         "Base"
@@ -2380,11 +2403,11 @@
       "centred": true
     },
     {
-      "id": 54,
+      "id": 55,
       "name": "PCB groove back (upper) sketch",
       "suppressed": false,
       "param_names": [
-        "d81"
+        "d84"
       ],
       "type": "sketch",
       "plane": {
@@ -2465,14 +2488,14 @@
       }
     },
     {
-      "id": 55,
+      "id": 56,
       "name": "PCB groove back (upper)",
       "suppressed": false,
       "param_names": [
-        "d82"
+        "d85"
       ],
       "type": "extrude",
-      "sketch": 54,
+      "sketch": 55,
       "profiles": {
         "type": "all"
       },
@@ -2487,11 +2510,11 @@
       ]
     },
     {
-      "id": 56,
+      "id": 57,
       "name": "Carrier groove sketch",
       "suppressed": false,
       "param_names": [
-        "d83"
+        "d86"
       ],
       "type": "sketch",
       "plane": {
@@ -2620,14 +2643,14 @@
       }
     },
     {
-      "id": 57,
+      "id": 58,
       "name": "Carrier groove",
       "suppressed": false,
       "param_names": [
-        "d84"
+        "d87"
       ],
       "type": "extrude",
-      "sketch": 56,
+      "sketch": 57,
       "profiles": {
         "type": "all"
       },
@@ -2642,18 +2665,18 @@
       ]
     },
     {
-      "id": 58,
+      "id": 59,
       "name": "Carrier groove (left)",
       "suppressed": false,
       "type": "mirror",
-      "features": [57],
+      "features": [58],
       "plane": {
         "type": "origin",
         "name": "YZ"
       }
     }
   ],
-  "next_id": 59,
+  "next_id": 60,
   "next_component_color_index": 0,
   "print_faces": {
     "Base": {

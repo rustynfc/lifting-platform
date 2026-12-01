@@ -24,7 +24,7 @@
   {"command": "component.activate", "params": {"component": "root"}},
   {"command": "component.metadata.set", "params": {"component": "Controller PCB", "bom_type": "purchased"}},
   {"command": "component.create", "params": {"name": "NFC reader"}},
-  {"command": "solid.box", "params": {"length": 80.0, "width": 90.0, "height": 7.0, "center": [0.0, 0.0, 6.5], "name": "Reader", "operation": "new", "body_name": "Reader"}},
+  {"command": "solid.box", "params": {"length": 80.0, "width": 90.0, "height": 7.5, "center": [0.0, 0.0, 6.25], "name": "Reader", "operation": "new", "body_name": "Reader"}},
   {"command": "component.activate", "params": {"component": "root"}},
   {"command": "component.metadata.set", "params": {"component": "NFC reader", "bom_type": "purchased"}},
   {"command": "appearance.assign", "params": {"bodies": ["Motor"], "color": "#85b7eb"}},

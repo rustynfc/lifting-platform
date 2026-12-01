@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "lifting_platform",
   "units": "mm",
   "params": [],
@@ -86,6 +86,7 @@
           "F4:blend(F1:+z|F2:blend(F1:+x|F1:+y))",
           "F9:side:l3@F14.1",
           "F9:side:a3@F14.1",
+          "F9:side:l4@F14.1",
           "F9:start@F14.1",
           "F10:-y@F14.1",
           "F10:+x@F14.1",
@@ -96,27 +97,26 @@
           "F9:side:a2@F14.1",
           "F9:side:a1@F14.1",
           "F9:side:a4@F14.1",
-          "F9:side:l4@F14.1",
-          "F9:side:a2",
-          "F9:start",
-          "F10:-y",
-          "F10:+x",
-          "F10:-z",
-          "F10:-x",
-          "F10:+y",
-          "F9:side:a3",
-          "F9:side:l4",
-          "F9:side:a4",
-          "F9:side:l1",
-          "F9:side:a1",
           "F9:side:l2",
+          "F9:side:a1",
+          "F9:side:l1",
+          "F9:side:a4",
+          "F9:side:l4",
+          "F9:side:a3",
+          "F10:-x",
+          "F10:+x",
+          "F10:-y",
+          "F9:start",
+          "F10:+y",
+          "F10:-z",
+          "F9:side:a2",
           "F6:+x",
           "F6:-z",
           "F6:-x",
           "F3:+z#[F3:-x,F6:-x,F6:-x@F7.1]",
           "F6:-x@F7.1",
-          "F6:+x@F7.1",
           "F6:-z@F7.1",
+          "F6:+x@F7.1",
           "F4:blend(F1:+z|F2:blend(F1:+x|F1:-y))",
           "F13:-x@F14.3",
           "F13:-z@F14.3",
@@ -256,85 +256,88 @@
           "F33:start@F36.1",
           "F35:top@F36.1",
           "F35:start@F36.1",
-          "F38:top",
           "F38:side:c3",
           "F38:side:c2",
-          "F38:side:c1",
           "F38:side:l2",
-          "F38:side:l1",
           "F38:side:l4",
-          "F40:side:l2",
-          "F40:start",
+          "F38:top",
+          "F38:side:c1",
+          "F38:side:l1#[F38:side:l2,F39:+y]",
+          "F38:side:l1#[F38:side:l4,F39:-y]",
+          "F39:-y",
+          "F39:+y",
+          "F41:side:l2",
+          "F41:start",
           "F38:start",
-          "F42:top",
-          "F42:side:l2",
-          "F42:start",
-          "F40:side:l2@F43.1",
-          "F40:start@F43.1",
-          "F42:top@F43.1",
-          "F42:side:l2@F43.1",
-          "F42:start@F43.1",
-          "F3:+z#[F16:+x@F17.1,F16:+y@F17.1,F16:-x@F17.1,F16:-y@F17.1,F28:side:l1@F36.1,F28:side:l6@F36.1,F28:start@F36.1,F28:top@F36.1,F30:side:l1@F36.1,F30:side:l6@F36.1,F30:start@F36.1,F30:top@F36.1,F33:side:l2@F36.1,F33:start@F36.1,F33:top@F36.1,F35:start@F36.1,F35:top@F36.1,F3:+y,F3:-x,F3:-y,F44:+y,F44:+y@F46.1,F6:+x@F7.1,F6:-x,F9:side:a1@F14.2,F9:side:a1@F14.3,F9:side:a2@F14.2,F9:side:a2@F14.3,F9:side:a3@F14.2,F9:side:a3@F14.3,F9:side:a4@F14.2,F9:side:a4@F14.3,F9:side:l1@F14.2,F9:side:l2@F14.2,F9:side:l2@F14.3]",
-          "F3:-x#[F3:+y,F44:+y]",
-          "F3:-x#[F19:side:c1,F3:-y,F44:+y@F46.1,F44:-y]",
-          "F44:+y",
-          "F44:+x",
-          "F44:+y@F46.1",
+          "F43:top",
+          "F43:side:l2",
+          "F43:start",
+          "F41:side:l2@F44.1",
+          "F41:start@F44.1",
+          "F43:top@F44.1",
+          "F43:side:l2@F44.1",
+          "F43:start@F44.1",
+          "F3:+z#[F16:+x@F17.1,F16:+y@F17.1,F16:-x@F17.1,F16:-y@F17.1,F28:side:l1@F36.1,F28:side:l6@F36.1,F28:start@F36.1,F28:top@F36.1,F30:side:l1@F36.1,F30:side:l6@F36.1,F30:start@F36.1,F30:top@F36.1,F33:side:l2@F36.1,F33:start@F36.1,F33:top@F36.1,F35:start@F36.1,F35:top@F36.1,F3:+y,F3:-x,F3:-y,F45:+y,F45:+y@F47.1,F6:+x@F7.1,F6:-x,F9:side:a1@F14.2,F9:side:a1@F14.3,F9:side:a2@F14.2,F9:side:a2@F14.3,F9:side:a3@F14.2,F9:side:a3@F14.3,F9:side:a4@F14.2,F9:side:a4@F14.3,F9:side:l1@F14.2,F9:side:l2@F14.2,F9:side:l2@F14.3]",
+          "F3:-x#[F3:+y,F45:+y]",
+          "F3:-x#[F19:side:c1,F3:-y,F45:+y@F47.1,F45:-y]",
+          "F45:+y",
+          "F45:+x",
+          "F45:+y@F47.1",
           "F35:side:l2@F36.1",
-          "F44:-y",
-          "F45:-x",
           "F45:-y",
-          "F3:-x#[F19:side:c1,F3:-y,F44:-y,F44:-y@F46.1]",
-          "F44:-y@F46.1",
-          "F45:-x@F46.1",
-          "F45:-y@F46.1",
-          "F47:-z",
-          "F3:+z#[F3:+x,F6:+x]",
-          "F48:-y",
-          "F49:+x",
-          "F49:-z",
-          "F49:-x",
-          "F49:+z",
+          "F46:-x",
+          "F46:-y",
+          "F3:-x#[F19:side:c1,F3:-y,F45:-y,F45:-y@F47.1]",
+          "F45:-y@F47.1",
+          "F46:-x@F47.1",
+          "F46:-y@F47.1",
           "F48:-z",
-          "F50:+y",
+          "F3:+z#[F3:+x,F6:+x]",
+          "F49:-y",
+          "F50:+x",
+          "F50:-z",
+          "F50:-x",
           "F50:+z",
-          "F48:+y#[F3:+z,F49:+x,F49:+z,F49:-x,F49:-z,F52:side:l3]",
-          "F48:+y#[F50:+z,F52:side:l1]",
-          "F48:-x",
-          "F52:side:l1",
-          "F52:side:l2",
-          "F52:side:l3",
-          "F53:+z",
-          "F53:-y",
-          "F53:-z",
-          "F53:-x",
+          "F49:-z",
+          "F51:+y",
+          "F51:+z",
+          "F49:+y#[F3:+z,F50:+x,F50:+z,F50:-x,F50:-z,F53:side:l3]",
+          "F49:+y#[F51:+z,F53:side:l1]",
+          "F49:-x",
+          "F53:side:l1",
+          "F53:side:l2",
+          "F53:side:l3",
+          "F54:+z",
+          "F54:-y",
+          "F54:-z",
+          "F54:-x",
           "F3:+y",
           "F3:+x",
-          "F55:side:l3",
-          "F55:side:l2",
-          "F55:side:l1",
-          "F55:start",
-          "F1:+z#[F15:blend(F12:side:a1@F14.2|F1:+z),F15:blend(F12:side:a1@F14.3|F1:+z),F15:blend(F12:side:a2@F14.2|F1:+z),F15:blend(F12:side:a2@F14.3|F1:+z),F15:blend(F12:side:a3@F14.2|F1:+z),F15:blend(F12:side:a3@F14.3|F1:+z),F15:blend(F12:side:a4@F14.2|F1:+z),F15:blend(F12:side:a4@F14.3|F1:+z),F15:blend(F12:side:l1@F14.2|F1:+z),F15:blend(F12:side:l1@F14.3|F1:+z),F15:blend(F12:side:l2@F14.2|F1:+z),F15:blend(F12:side:l2@F14.3|F1:+z),F15:blend(F12:side:l3@F14.2|F1:+z),F15:blend(F12:side:l3@F14.3|F1:+z),F57:side:l2]",
+          "F56:side:l3",
+          "F56:side:l2",
+          "F56:side:l1",
+          "F56:start",
+          "F1:+z#[F15:blend(F12:side:a1@F14.2|F1:+z),F15:blend(F12:side:a1@F14.3|F1:+z),F15:blend(F12:side:a2@F14.2|F1:+z),F15:blend(F12:side:a2@F14.3|F1:+z),F15:blend(F12:side:a3@F14.2|F1:+z),F15:blend(F12:side:a3@F14.3|F1:+z),F15:blend(F12:side:a4@F14.2|F1:+z),F15:blend(F12:side:a4@F14.3|F1:+z),F15:blend(F12:side:l1@F14.2|F1:+z),F15:blend(F12:side:l1@F14.3|F1:+z),F15:blend(F12:side:l2@F14.2|F1:+z),F15:blend(F12:side:l2@F14.3|F1:+z),F15:blend(F12:side:l3@F14.2|F1:+z),F15:blend(F12:side:l3@F14.3|F1:+z),F58:side:l2]",
           "F1:+z#[F15:blend(F12:side:a1@F14.1|F1:+z),F15:blend(F12:side:a1|F1:+z),F15:blend(F12:side:a2@F14.1|F1:+z),F15:blend(F12:side:a2|F1:+z),F15:blend(F12:side:a3@F14.1|F1:+z),F15:blend(F12:side:a3|F1:+z),F15:blend(F12:side:a4@F14.1|F1:+z),F15:blend(F12:side:a4|F1:+z),F15:blend(F12:side:l1@F14.1|F1:+z),F15:blend(F12:side:l1|F1:+z),F15:blend(F12:side:l2@F14.1|F1:+z),F15:blend(F12:side:l2|F1:+z),F15:blend(F12:side:l3@F14.1|F1:+z),F15:blend(F12:side:l3|F1:+z),F15:blend(F12:side:l4@F14.1|F1:+z)]",
           "F1:+y",
-          "F4:blend(F1:+z|F1:-y)#[F4:blend(F1:+z|F2:blend(F1:-x|F1:-y)),F57:side:l2,F57:side:l2@F58.1]",
-          "F4:blend(F1:+z|F1:-y)#[F4:blend(F1:+z|F2:blend(F1:+x|F1:-y)),F57:side:l6]",
-          "F4:blend(F1:+y|F1:+z)#[F4:blend(F1:+z|F2:blend(F1:+y|F1:-x)),F57:side:l2,F57:side:l2@F58.1]",
-          "F4:blend(F1:+y|F1:+z)#[F4:blend(F1:+z|F2:blend(F1:+x|F1:+y)),F57:side:l6]",
+          "F4:blend(F1:+z|F1:-y)#[F4:blend(F1:+z|F2:blend(F1:-x|F1:-y)),F58:side:l2,F58:side:l2@F59.1]",
+          "F4:blend(F1:+z|F1:-y)#[F4:blend(F1:+z|F2:blend(F1:+x|F1:-y)),F58:side:l6]",
+          "F4:blend(F1:+y|F1:+z)#[F4:blend(F1:+z|F2:blend(F1:+y|F1:-x)),F58:side:l2,F58:side:l2@F59.1]",
+          "F4:blend(F1:+y|F1:+z)#[F4:blend(F1:+z|F2:blend(F1:+x|F1:+y)),F58:side:l6]",
           "F1:-y",
-          "F57:side:l6",
-          "F57:side:l5",
-          "F57:side:l4",
-          "F57:side:l3",
-          "F57:side:l2",
+          "F58:side:l6",
+          "F58:side:l5",
+          "F58:side:l4",
+          "F58:side:l3",
+          "F58:side:l2",
           "F1:+z#[F15:blend(F12:side:a1@F14.2|F1:+z),F15:blend(F12:side:a1@F14.3|F1:+z),F15:blend(F12:side:a2@F14.2|F1:+z),F15:blend(F12:side:a2@F14.3|F1:+z),F15:blend(F12:side:a3@F14.2|F1:+z),F15:blend(F12:side:a3@F14.3|F1:+z),F15:blend(F12:side:a4@F14.2|F1:+z),F15:blend(F12:side:a4@F14.3|F1:+z),F15:blend(F12:side:l1@F14.2|F1:+z),F15:blend(F12:side:l1@F14.3|F1:+z),F15:blend(F12:side:l2@F14.2|F1:+z),F15:blend(F12:side:l2@F14.3|F1:+z),F15:blend(F12:side:l3@F14.2|F1:+z),F15:blend(F12:side:l3@F14.3|F1:+z)]",
-          "F4:blend(F1:+z|F1:-y)#[F4:blend(F1:+z|F2:blend(F1:-x|F1:-y)),F57:side:l2,F57:side:l6@F58.1]",
-          "F4:blend(F1:+y|F1:+z)#[F4:blend(F1:+z|F2:blend(F1:+y|F1:-x)),F57:side:l2,F57:side:l6@F58.1]",
-          "F57:side:l6@F58.1",
-          "F57:side:l3@F58.1",
-          "F57:side:l4@F58.1",
-          "F57:side:l5@F58.1",
-          "F57:side:l2@F58.1"
+          "F4:blend(F1:+z|F1:-y)#[F4:blend(F1:+z|F2:blend(F1:-x|F1:-y)),F58:side:l2,F58:side:l6@F59.1]",
+          "F4:blend(F1:+y|F1:+z)#[F4:blend(F1:+z|F2:blend(F1:+y|F1:-x)),F58:side:l2,F58:side:l6@F59.1]",
+          "F58:side:l6@F59.1",
+          "F58:side:l3@F59.1",
+          "F58:side:l4@F59.1",
+          "F58:side:l5@F59.1",
+          "F58:side:l2@F59.1"
         ]
       ],
       "type": "import",
@@ -350,7 +353,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [13357]
+          "items": [0]
         }
       ]
     },
@@ -391,7 +394,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [584]
+          "items": [0]
         }
       ]
     },
@@ -405,56 +408,116 @@
       "component": 7,
       "link_faces": [
         [
-          "F8:blend(F6:side:l3|F6:top)",
+          "F6:top",
+          "F6:start@F7.1",
+          "F8:blend(F6:side:l6@F7.1|F6:start@F7.1)",
+          "F8:blend(F6:side:l5@F7.1|F6:start@F7.1)",
+          "F8:blend(F6:side:l4@F7.1|F6:start@F7.1)",
+          "F8:blend(F6:side:l3@F7.1|F6:start@F7.1)",
+          "F6:side:l3@F7.1",
+          "F6:side:l4@F7.1",
+          "F6:side:l5@F7.1",
+          "F6:side:l6@F7.1",
+          "F6:side:l7@F7.1",
+          "F8:blend(F6:side:l7@F7.1|F6:start@F7.1)",
+          "F8:blend(F6:side:l7@F7.1|F6:top@F7.1)",
+          "F8:blend(F6:side:l6@F7.1|F6:top@F7.1)",
+          "F8:blend(F6:side:l5@F7.1|F6:top@F7.1)",
+          "F8:blend(F6:side:l4@F7.1|F6:top@F7.1)",
+          "F8:blend(F6:side:l3@F7.1|F6:top@F7.1)",
+          "F6:top@F7.1",
+          "F8:blend(F6:side:l7|F6:start)",
+          "F8:blend(F6:side:l6|F6:start)",
+          "F8:blend(F6:side:l5|F6:start)",
+          "F8:blend(F6:side:l4|F6:start)",
+          "F8:blend(F6:side:l3|F6:start)",
+          "F6:side:l3",
+          "F6:side:l4",
+          "F6:side:l5",
+          "F6:side:l6",
+          "F6:side:l7",
           "F8:blend(F6:side:l7|F6:top)",
           "F8:blend(F6:side:l6|F6:top)",
           "F8:blend(F6:side:l5|F6:top)",
           "F8:blend(F6:side:l4|F6:top)",
-          "F8:blend(F6:side:l7@F7.1|F6:top@F7.1)",
-          "F8:blend(F6:side:l6@F7.1|F6:top@F7.1)",
-          "F8:blend(F6:side:l3@F7.1|F6:top@F7.1)",
-          "F8:blend(F6:side:l5@F7.1|F6:top@F7.1)",
-          "F8:blend(F6:side:l4@F7.1|F6:top@F7.1)",
-          "F8:blend(F6:side:l4|F6:start)",
-          "F8:blend(F6:side:l6|F6:start)",
-          "F8:blend(F6:side:l5|F6:start)",
-          "F8:blend(F6:side:l7|F6:start)",
-          "F8:blend(F6:side:l3|F6:start)",
-          "F8:blend(F6:side:l6@F7.1|F6:start@F7.1)",
-          "F8:blend(F6:side:l4@F7.1|F6:start@F7.1)",
-          "F8:blend(F6:side:l5@F7.1|F6:start@F7.1)",
-          "F8:blend(F6:side:l3@F7.1|F6:start@F7.1)",
-          "F8:blend(F6:side:l7@F7.1|F6:start@F7.1)",
-          "F1:-y#[F2:blend(F1:-x|F1:-y)]",
-          "F1:-x",
-          "F1:+x",
-          "F1:+y#[F2:blend(F1:+y|F1:-x)]",
-          "F2:blend(F1:-x|F1:-y)",
-          "F2:blend(F1:+x|F1:-y)",
-          "F2:blend(F1:+y|F1:-x)",
-          "F2:blend(F1:+x|F1:+y)",
-          "F1:-y#[F2:blend(F1:+x|F1:-y)]",
-          "F1:+z",
-          "F3:side#1",
-          "F3:side#2",
-          "F1:+y#[F2:blend(F1:+x|F1:+y)]",
-          "F1:-z",
-          "F3:side@F4.1#1",
-          "F3:side@F4.1#2",
-          "F6:top",
-          "F6:top@F7.1",
-          "F6:start@F7.1",
-          "F6:side:l5@F7.1",
-          "F6:side:l4@F7.1",
-          "F6:side:l6@F7.1",
-          "F6:side:l3@F7.1",
-          "F6:side:l7@F7.1",
+          "F8:blend(F6:side:l3|F6:top)",
           "F6:start",
-          "F6:side:l5",
-          "F6:side:l6",
-          "F6:side:l4",
-          "F6:side:l7",
-          "F6:side:l3"
+          "F3:side@F4.1#1",
+          "F1:+y#[F1:-z,F2:blend(F1:+y|F1:-x),F3:side@F4.1,F9:-x@F14.1]",
+          "F2:blend(F1:+x|F1:+y)",
+          "F1:+x",
+          "F2:blend(F1:+x|F1:-y)",
+          "F1:-y#[F1:-z,F2:blend(F1:+x|F1:-y),F3:side,F9:-x@F15.1]",
+          "F3:side#2",
+          "F3:side#1",
+          "F2:blend(F1:-x|F1:-y)",
+          "F1:-x",
+          "F2:blend(F1:+y|F1:-x)",
+          "F3:side@F4.1#2",
+          "F1:+y#[F2:blend(F1:+x|F1:+y),F3:side@F4.1,F9:-x]",
+          "F9:+x",
+          "F9:-y",
+          "F9:-x",
+          "F1:+y#[F10:+x,F2:blend(F1:+x|F1:+y),F9:+x]",
+          "F10:+x",
+          "F10:-y",
+          "F1:+y#[F10:-x,F2:blend(F1:+x|F1:+y),F9:+x]",
+          "F10:-x",
+          "F11:-y",
+          "F11:+z#[F13:side:l2,F1:+y]",
+          "F11:+z#[F11:-y,F13:side:l5]",
+          "F13:side:l5",
+          "F13:side:l4",
+          "F13:side:l3",
+          "F13:side:l2",
+          "F1:+y#[F10:-x@F14.1,F11:+z@F14.1,F2:blend(F1:+y|F1:-x),F9:+x@F14.1]",
+          "F1:+y#[F10:+x@F14.1,F1:-z,F2:blend(F1:+y|F1:-x)]",
+          "F9:+x@F14.1",
+          "F9:-y@F14.1",
+          "F9:-x@F14.1",
+          "F10:+x@F14.1",
+          "F10:-y@F14.1",
+          "F10:-x@F14.1",
+          "F11:+z@F14.1#[F13:side:l2@F14.1,F1:+y]",
+          "F11:-y@F14.1",
+          "F11:+z@F14.1#[F11:-y@F14.1,F13:side:l5@F14.1]",
+          "F13:side:l5@F14.1",
+          "F13:side:l4@F14.1",
+          "F13:side:l3@F14.1",
+          "F13:side:l2@F14.1",
+          "F1:-y#[F10:-x@F15.1,F11:+z@F15.1,F2:blend(F1:+x|F1:-y),F9:+x@F15.1]",
+          "F1:-y#[F10:+x@F15.1,F1:-z,F2:blend(F1:+x|F1:-y)]",
+          "F9:+x@F15.1",
+          "F9:-y@F15.1",
+          "F9:-x@F15.1",
+          "F10:+x@F15.1",
+          "F10:-y@F15.1",
+          "F10:-x@F15.1",
+          "F11:+z@F15.1#[F13:side:l2@F15.1,F1:-y]",
+          "F11:-y@F15.1",
+          "F11:+z@F15.1#[F11:-y@F15.1,F13:side:l5@F15.1]",
+          "F13:side:l5@F15.1",
+          "F13:side:l4@F15.1",
+          "F13:side:l3@F15.1",
+          "F13:side:l2@F15.1",
+          "F1:-y#[F1:-z,F2:blend(F1:-x|F1:-y),F3:side,F9:-x@F15.2]",
+          "F1:-y#[F10:+x@F15.2,F1:-z,F2:blend(F1:-x|F1:-y)]",
+          "F1:+z",
+          "F9:+x@F15.2",
+          "F9:-y@F15.2",
+          "F9:-x@F15.2",
+          "F10:+x@F15.2",
+          "F10:-y@F15.2",
+          "F1:-y#[F10:-x@F15.2,F11:+z@F15.2,F2:blend(F1:-x|F1:-y),F9:+x@F15.2]",
+          "F1:-z",
+          "F10:-x@F15.2",
+          "F11:-y@F15.2",
+          "F11:+z@F15.2#[F13:side:l2@F15.2,F1:-y]",
+          "F11:+z@F15.2#[F11:-y@F15.2,F13:side:l5@F15.2]",
+          "F13:side:l5@F15.2",
+          "F13:side:l4@F15.2",
+          "F13:side:l3@F15.2",
+          "F13:side:l2@F15.2"
         ]
       ],
       "type": "import",
@@ -470,7 +533,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [2206]
+          "items": [0]
         }
       ]
     },
@@ -484,46 +547,23 @@
       "component": 10,
       "link_faces": [
         [
-          "F9:blend(F5:start|F6:+y)",
           "F9:blend(F5:start|F6:-y)",
-          "F9:blend(F5:start|F6:-x)",
           "F9:blend(F5:start|F6:+x)",
-          "F9:blend(F5:start@F7.2|F6:+y@F7.2)",
-          "F9:blend(F5:start@F7.2|F6:-y@F7.2)",
-          "F9:blend(F5:start@F7.2|F6:-x@F7.2)",
-          "F9:blend(F5:start@F7.2|F6:+x@F7.2)",
-          "F9:blend(F5:start@F7.1|F6:+y@F7.1)",
-          "F9:blend(F5:start@F7.1|F6:-y@F7.1)",
-          "F9:blend(F5:start@F7.1|F6:-x@F7.1)",
-          "F9:blend(F5:start@F7.1|F6:+x@F7.1)",
-          "F9:blend(F5:start@F7.3|F6:+y@F7.3)",
-          "F9:blend(F5:start@F7.3|F6:-y@F7.3)",
-          "F9:blend(F5:start@F7.3|F6:-x@F7.3)",
+          "F9:blend(F5:start|F6:+y)",
+          "F9:blend(F5:start|F6:-x)",
+          "F6:-x",
+          "F6:-y",
+          "F6:+x",
+          "F6:+y",
+          "F6:+y@F7.3",
+          "F6:-x@F7.3",
+          "F6:-y@F7.3",
+          "F6:+x@F7.3",
           "F9:blend(F5:start@F7.3|F6:+x@F7.3)",
-          "F8:blend(F5:side:l3|F5:start)",
-          "F8:blend(F5:side:a2|F5:start)",
-          "F8:blend(F5:side:l2|F5:start)",
-          "F8:blend(F5:side:a1|F5:start)",
-          "F8:blend(F5:side:l1|F5:start)",
-          "F8:blend(F5:side:a4|F5:start)",
-          "F8:blend(F5:side:l4|F5:start)",
-          "F8:blend(F5:side:a3|F5:start)",
-          "F5:side:a3",
-          "F5:side:l3",
-          "F5:side:a2",
-          "F5:side:l2",
-          "F5:side:a1",
-          "F5:side:l1",
-          "F5:side:a4",
-          "F5:side:l4",
-          "F5:side:l3@F7.3",
-          "F5:side:a2@F7.3",
-          "F5:side:l2@F7.3",
-          "F5:side:a1@F7.3",
-          "F5:side:l1@F7.3",
-          "F5:side:a4@F7.3",
-          "F5:side:l4@F7.3",
-          "F5:side:a3@F7.3",
+          "F9:blend(F5:start@F7.3|F6:+y@F7.3)",
+          "F9:blend(F5:start@F7.3|F6:-x@F7.3)",
+          "F9:blend(F5:start@F7.3|F6:-y@F7.3)",
+          "F5:start@F7.3",
           "F8:blend(F5:side:a3@F7.3|F5:start@F7.3)",
           "F8:blend(F5:side:l3@F7.3|F5:start@F7.3)",
           "F8:blend(F5:side:a2@F7.3|F5:start@F7.3)",
@@ -532,16 +572,22 @@
           "F8:blend(F5:side:l1@F7.3|F5:start@F7.3)",
           "F8:blend(F5:side:a4@F7.3|F5:start@F7.3)",
           "F8:blend(F5:side:l4@F7.3|F5:start@F7.3)",
-          "F5:start@F7.3",
-          "F6:-y@F7.3",
-          "F6:+x@F7.3",
-          "F6:+y@F7.3",
-          "F6:-x@F7.3",
-          "F6:+y@F7.2",
-          "F6:-x@F7.2",
-          "F6:-y@F7.2",
-          "F6:+x@F7.2",
-          "F5:start@F7.2",
+          "F5:side:l4@F7.3",
+          "F5:side:a3@F7.3",
+          "F5:side:l3@F7.3",
+          "F5:side:a2@F7.3",
+          "F5:side:l2@F7.3",
+          "F5:side:a1@F7.3",
+          "F5:side:l1@F7.3",
+          "F5:side:a4@F7.3",
+          "F5:side:l3@F7.2",
+          "F5:side:a2@F7.2",
+          "F5:side:l2@F7.2",
+          "F5:side:a1@F7.2",
+          "F5:side:l1@F7.2",
+          "F5:side:a4@F7.2",
+          "F5:side:l4@F7.2",
+          "F5:side:a3@F7.2",
           "F8:blend(F5:side:a3@F7.2|F5:start@F7.2)",
           "F8:blend(F5:side:l3@F7.2|F5:start@F7.2)",
           "F8:blend(F5:side:a2@F7.2|F5:start@F7.2)",
@@ -550,19 +596,23 @@
           "F8:blend(F5:side:l1@F7.2|F5:start@F7.2)",
           "F8:blend(F5:side:a4@F7.2|F5:start@F7.2)",
           "F8:blend(F5:side:l4@F7.2|F5:start@F7.2)",
-          "F5:side:l4@F7.2",
-          "F5:side:a3@F7.2",
-          "F5:side:l3@F7.2",
-          "F5:side:a2@F7.2",
-          "F5:side:l2@F7.2",
-          "F5:side:a1@F7.2",
-          "F5:side:l1@F7.2",
-          "F5:side:a4@F7.2",
-          "F6:+y@F7.1",
-          "F6:-x@F7.1",
-          "F6:-y@F7.1",
-          "F6:+x@F7.1",
-          "F5:start@F7.1",
+          "F5:start@F7.2",
+          "F9:blend(F5:start@F7.2|F6:-x@F7.2)",
+          "F9:blend(F5:start@F7.2|F6:-y@F7.2)",
+          "F9:blend(F5:start@F7.2|F6:+x@F7.2)",
+          "F9:blend(F5:start@F7.2|F6:+y@F7.2)",
+          "F6:+y@F7.2",
+          "F6:-x@F7.2",
+          "F6:-y@F7.2",
+          "F6:+x@F7.2",
+          "F5:side:l3@F7.1",
+          "F5:side:a2@F7.1",
+          "F5:side:l2@F7.1",
+          "F5:side:a1@F7.1",
+          "F5:side:l1@F7.1",
+          "F5:side:a4@F7.1",
+          "F5:side:l4@F7.1",
+          "F5:side:a3@F7.1",
           "F8:blend(F5:side:a3@F7.1|F5:start@F7.1)",
           "F8:blend(F5:side:l3@F7.1|F5:start@F7.1)",
           "F8:blend(F5:side:a2@F7.1|F5:start@F7.1)",
@@ -571,36 +621,49 @@
           "F8:blend(F5:side:l1@F7.1|F5:start@F7.1)",
           "F8:blend(F5:side:a4@F7.1|F5:start@F7.1)",
           "F8:blend(F5:side:l4@F7.1|F5:start@F7.1)",
-          "F5:side:l4@F7.1",
-          "F5:side:a3@F7.1",
-          "F5:side:l3@F7.1",
-          "F5:side:a2@F7.1",
-          "F5:side:l2@F7.1",
-          "F5:side:a1@F7.1",
-          "F5:side:l1@F7.1",
-          "F5:side:a4@F7.1",
-          "F6:+y",
-          "F6:-x",
-          "F6:-y",
-          "F6:+x",
+          "F5:start@F7.1",
+          "F9:blend(F5:start@F7.1|F6:-x@F7.1)",
+          "F9:blend(F5:start@F7.1|F6:-y@F7.1)",
+          "F9:blend(F5:start@F7.1|F6:+x@F7.1)",
+          "F9:blend(F5:start@F7.1|F6:+y@F7.1)",
+          "F6:+y@F7.1",
+          "F6:-x@F7.1",
+          "F6:-y@F7.1",
+          "F6:+x@F7.1",
+          "F5:side:l3",
+          "F5:side:a2",
+          "F5:side:l2",
+          "F5:side:a1",
+          "F5:side:l1",
+          "F5:side:a4",
+          "F5:side:l4",
+          "F5:side:a3",
+          "F8:blend(F5:side:a3|F5:start)",
+          "F8:blend(F5:side:l3|F5:start)",
+          "F8:blend(F5:side:a2|F5:start)",
+          "F8:blend(F5:side:l2|F5:start)",
+          "F8:blend(F5:side:a1|F5:start)",
+          "F8:blend(F5:side:l1|F5:start)",
+          "F8:blend(F5:side:a4|F5:start)",
+          "F8:blend(F5:side:l4|F5:start)",
           "F5:start",
-          "F3:blend(F1:+z|F2:blend(F1:+x|F1:+y))",
-          "F3:blend(F1:+z|F2:blend(F1:+y|F1:-x))",
-          "F3:blend(F1:+z|F1:-x)#[F17:side:l4@F18.1,F3:blend(F1:+z|F2:blend(F1:+y|F1:-x))]",
-          "F3:blend(F1:+z|F2:blend(F1:-x|F1:-y))",
-          "F3:blend(F1:+z|F2:blend(F1:+x|F1:-y))",
+          "F2:blend(F1:-x|F1:-y)",
+          "F2:blend(F1:+x|F1:-y)",
           "F2:blend(F1:+x|F1:+y)",
           "F2:blend(F1:+y|F1:-x)",
           "F1:-x#[F17:side:l3@F18.1,F17:side:l4@F18.1,F2:blend(F1:+y|F1:-x)]",
-          "F2:blend(F1:-x|F1:-y)",
-          "F2:blend(F1:+x|F1:-y)",
-          "F11:side:a3",
-          "F11:side:l3#[F11:side:a2]",
-          "F11:side:a2",
-          "F11:side:l2",
-          "F11:side:a1",
-          "F11:side:l1#[F11:side:a1]",
+          "F3:blend(F1:+z|F1:-x)#[F17:side:l4@F18.1,F3:blend(F1:+z|F2:blend(F1:+y|F1:-x))]",
+          "F3:blend(F1:+z|F2:blend(F1:+y|F1:-x))",
+          "F3:blend(F1:+z|F2:blend(F1:+x|F1:+y))",
+          "F3:blend(F1:+z|F2:blend(F1:+x|F1:-y))",
+          "F3:blend(F1:+z|F2:blend(F1:-x|F1:-y))",
           "F11:side:a4",
+          "F11:side:l1#[F11:side:a1]",
+          "F11:side:a1",
+          "F11:side:l2",
+          "F11:side:a2",
+          "F11:side:l3#[F11:side:a2]",
+          "F11:side:a3",
           "F11:side:l4",
           "F13:side:a4",
           "F13:side:l3",
@@ -621,28 +684,28 @@
           "F13:side:a5#[F13:side:l5]",
           "F13:side:a5#[F13:side:l4]",
           "F1:-z",
-          "F3:blend(F1:+x|F1:+z)#[F17:side:l4,F3:blend(F1:+z|F2:blend(F1:+x|F1:+y))]",
-          "F3:blend(F1:+x|F1:+z)#[F17:side:l6,F3:blend(F1:+z|F2:blend(F1:+x|F1:-y))]",
           "F1:+x#[F17:side:l3,F17:side:l4,F2:blend(F1:+x|F1:+y)]",
           "F1:+x#[F17:side:l6,F17:side:l7,F2:blend(F1:+x|F1:-y)]",
-          "F17:side:l6",
-          "F17:side:l7",
-          "F17:start",
-          "F17:side:l4",
+          "F3:blend(F1:+x|F1:+z)#[F17:side:l4,F3:blend(F1:+z|F2:blend(F1:+x|F1:+y))]",
+          "F3:blend(F1:+x|F1:+z)#[F17:side:l6,F3:blend(F1:+z|F2:blend(F1:+x|F1:-y))]",
           "F17:side:l3",
-          "F3:blend(F1:+z|F1:-x)#[F17:side:l6@F18.1,F3:blend(F1:+z|F2:blend(F1:-x|F1:-y))]",
+          "F17:side:l7",
+          "F17:side:l6",
+          "F17:side:l4",
+          "F17:start",
           "F1:-x#[F17:side:l6@F18.1,F17:side:l7@F18.1,F2:blend(F1:-x|F1:-y)]",
-          "F17:side:l3@F18.1",
+          "F3:blend(F1:+z|F1:-x)#[F17:side:l6@F18.1,F3:blend(F1:+z|F2:blend(F1:-x|F1:-y))]",
+          "F17:side:l6@F18.1",
           "F17:side:l4@F18.1",
           "F17:start@F18.1",
-          "F17:side:l6@F18.1",
+          "F17:side:l3@F18.1",
           "F17:side:l7@F18.1",
+          "F1:-y",
+          "F1:+y",
           "F3:blend(F1:+y|F1:+z)#[F20:side:l2,F20:side:l2@F21.1,F3:blend(F1:+z|F2:blend(F1:+y|F1:-x))]",
           "F3:blend(F1:+y|F1:+z)#[F20:side:l6,F3:blend(F1:+z|F2:blend(F1:+x|F1:+y))]",
           "F3:blend(F1:+z|F1:-y)#[F20:side:l2,F20:side:l2@F21.1,F3:blend(F1:+z|F2:blend(F1:-x|F1:-y))]",
           "F3:blend(F1:+z|F1:-y)#[F20:side:l6,F3:blend(F1:+z|F2:blend(F1:+x|F1:-y))]",
-          "F1:+y",
-          "F1:-y",
           "F1:+z#[F13:side:a1,F13:side:a2,F13:side:a3,F13:side:a4,F13:side:a5,F13:side:a6,F13:side:l1,F13:side:l2,F13:side:l3,F13:side:l4,F13:side:l5,F13:side:l6,F17:side:l4@F18.1,F17:side:l6@F18.1,F17:start@F18.1,F20:side:l2,F20:side:l2@F21.1,F3:blend(F1:+z|F1:-x),F3:blend(F1:+z|F2:blend(F1:+y|F1:-x)),F3:blend(F1:+z|F2:blend(F1:-x|F1:-y)),F6:+x@F7.2,F6:+x@F7.3,F6:+y@F7.2,F6:+y@F7.3,F6:-x@F7.2,F6:-x@F7.3,F6:-y@F7.2,F6:-y@F7.3]",
           "F1:+z#[F17:side:l4,F17:side:l6,F17:start,F20:side:l6,F3:blend(F1:+x|F1:+z),F3:blend(F1:+z|F2:blend(F1:+x|F1:+y)),F3:blend(F1:+z|F2:blend(F1:+x|F1:-y)),F6:+x,F6:+x@F7.1,F6:+y,F6:+y@F7.1,F6:-x,F6:-x@F7.1,F6:-y,F6:-y@F7.1]",
           "F20:side:l6",
@@ -655,9 +718,9 @@
           "F1:+z#[F13:side:a1,F13:side:a2,F13:side:a3,F13:side:a4,F13:side:a5,F13:side:a6,F13:side:l1,F13:side:l2,F13:side:l3,F13:side:l4,F13:side:l5,F13:side:l6,F17:side:l4@F18.1,F17:side:l6@F18.1,F17:start@F18.1,F20:side:l2,F20:side:l6@F21.1,F3:blend(F1:+z|F1:-x),F3:blend(F1:+z|F2:blend(F1:+y|F1:-x)),F3:blend(F1:+z|F2:blend(F1:-x|F1:-y)),F6:+x@F7.2,F6:+x@F7.3,F6:+y@F7.2,F6:+y@F7.3,F6:-x@F7.2,F6:-x@F7.3,F6:-y@F7.2,F6:-y@F7.3]",
           "F20:side:l6@F21.1",
           "F20:side:l3@F21.1",
-          "F20:side:l4@F21.1",
+          "F20:side:l2@F21.1",
           "F20:side:l5@F21.1",
-          "F20:side:l2@F21.1"
+          "F20:side:l4@F21.1"
         ]
       ],
       "type": "import",
@@ -673,7 +736,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [6555]
+          "items": [0]
         }
       ]
     },
@@ -687,9 +750,6 @@
       "component": 13,
       "link_faces": [
         [
-          "F3:blend(F1:+z|F2:blend(F1:+x|F1:+y))",
-          "F3:blend(F1:+y|F1:+z)",
-          "F1:+z",
           "F3:blend(F1:+x|F1:+z)",
           "F3:blend(F1:+z|F2:blend(F1:+x|F1:-y))",
           "F2:blend(F1:+x|F1:-y)",
@@ -712,7 +772,10 @@
           "F3:blend(F1:+z|F1:-y)",
           "F3:blend(F1:+z|F2:blend(F1:-x|F1:-y))",
           "F3:blend(F1:+z|F1:-x)",
-          "F3:blend(F1:+z|F2:blend(F1:+y|F1:-x))"
+          "F3:blend(F1:+z|F2:blend(F1:+y|F1:-x))",
+          "F3:blend(F1:+y|F1:+z)",
+          "F3:blend(F1:+z|F2:blend(F1:+x|F1:+y))",
+          "F1:+z"
         ]
       ],
       "type": "import",
@@ -728,7 +791,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [1057]
+          "items": [0]
         }
       ]
     },
@@ -833,7 +896,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [2985]
+          "items": [0]
         }
       ]
     },
@@ -867,7 +930,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [180]
+          "items": [0]
         }
       ]
     },
@@ -997,7 +1060,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [6415]
+          "items": [0]
         }
       ]
     },
@@ -1037,7 +1100,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [415]
+          "items": [0]
         }
       ]
     },
@@ -1075,7 +1138,7 @@
             [0.0, 0.0, 0.0, 1.0]
           ],
           "bodies": [0],
-          "items": [425]
+          "items": [0]
         }
       ]
     },
@@ -1084,6 +1147,9 @@
       "name": "Motor body",
       "suppressed": false,
       "body_names": [
+        "Motor"
+      ],
+      "requested_body_names": [
         "Motor"
       ],
       "param_names": [
@@ -1103,6 +1169,9 @@
       "name": "PCB",
       "suppressed": false,
       "body_names": [
+        "Controller PCB"
+      ],
+      "requested_body_names": [
         "Controller PCB"
       ],
       "param_names": [
@@ -1126,6 +1195,9 @@
       "body_names": [
         "SuperMini"
       ],
+      "requested_body_names": [
+        "SuperMini"
+      ],
       "param_names": [
         "d6",
         "d7",
@@ -1147,6 +1219,9 @@
       "body_names": [
         "Reader"
       ],
+      "requested_body_names": [
+        "Reader"
+      ],
       "param_names": [
         "d9",
         "d10",
@@ -1154,10 +1229,10 @@
       ],
       "component": 43,
       "type": "box",
-      "corner": [0.0, 0.0, 6.5],
+      "corner": [0.0, 0.0, 6.25],
       "length": "80",
       "width": "90",
-      "height": "7",
+      "height": "7.5",
       "operation": "new_body",
       "centred": true
     }
@@ -2017,7 +2092,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "28ca27710451a5498c9424eab3f761f0c3b81c258e7a6c9e288f0004cc5a326a"
+      "file_sha256": "c408c59f3e295a7f1b94a3bece7e79772c622d5ba89b6ce51226613503d272cc"
     },
     "4": {
       "path": "02_bottom_cover.json",
@@ -2033,7 +2108,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "826a34ba6073ae04b2089f6594622ce36804e6caae5a2ac3dc53ed2702628065"
+      "file_sha256": "68003ce92c26152d5b1b9ab668ddb2cd6e8f2dc3315568cab95be10ff903de4c"
     },
     "7": {
       "path": "09_carrier_plate.json",
@@ -2049,7 +2124,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "d95a359176f6bdf062809ec4c1e5d73897780ebbdc55d788847e11f15f8e1f8a"
+      "file_sha256": "7fc2ec5c6a2d915ce91dd354174fed3bba917684a36faa8fe1d3f078b2505534"
     },
     "10": {
       "path": "03_platform.json",
@@ -2065,7 +2140,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "3ef70e3ee7bd2889cb9744942914e207f2e3dfafbbf646bb66067a514e100352"
+      "file_sha256": "a8021985fd45aa1b22a373e7c49660df2ea50bb8a77fb7d7980ab891ef3b1d9a"
     },
     "13": {
       "path": "04_column.json",
@@ -2081,7 +2156,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "acd210b81238f79d770f43037039d343e5ac618a542800d357cd54472000271b"
+      "file_sha256": "e26718f3994e43053e8238433eb370e982f580581f6f64f029354db499830ab0"
     },
     "19": {
       "path": "05_rack.json",
@@ -2097,7 +2172,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "b523991521c9e2b4c6e01248cfbb1cc81e506be1baf8d16f7ae7a12d517a8a45"
+      "file_sha256": "6ff8f57bf37c8b25d77d093bcb223a740e1d5d3445b6fe7700e43d6886b90e86"
     },
     "23": {
       "path": "07_shaft.json",
@@ -2113,7 +2188,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "bf465fc8cedd5363d323aaed4755ebc1cd64de6f1f3ca670dcc03463829cb9f9"
+      "file_sha256": "16730758e07027f88ccee7f50eb25cd973b91e906e08471acbf778e5e3b45625"
     },
     "26": {
       "path": "06_pinion.json",
@@ -2129,7 +2204,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "6fc50dac1cf87c9a1ac8330255f7a0546b50333de8779b6dd2947bd4bb3cf303"
+      "file_sha256": "4098ed7035b99d3f46fe1333b035528e5b7ace47efaed273121a91f5fe5e4900"
     },
     "30": {
       "path": "08_coupling.json",
@@ -2145,7 +2220,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "0943d128567b5138764e979711ae51e056edee465943d5d184dd486fe77aa526"
+      "file_sha256": "01cb051b78ef5548d105706407a75e05e2a988f74423ae93fe1b60214efda1e0"
     },
     "33": {
       "path": "10_shaft_retainer.json",
@@ -2161,7 +2236,7 @@
           "faces": []
         }
       ],
-      "file_sha256": "a392a7908c5eb21289483dc0aa9cfe1fc48033812624f2985bb2894bda6d8a2b"
+      "file_sha256": "cc83519bc4a9ea59a57f4a9207748e31e9d0698b529633ee5ebf45b46d9a2b17"
     }
   },
   "linked_bodies_left_out": true,

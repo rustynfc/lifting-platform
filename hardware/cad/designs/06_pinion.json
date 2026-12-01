@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "06_pinion",
   "units": "mm",
   "params": [],
@@ -9,6 +9,9 @@
       "name": "Root circle",
       "suppressed": false,
       "body_names": [
+        "Pinion"
+      ],
+      "requested_body_names": [
         "Pinion"
       ],
       "param_names": [
@@ -328,7 +331,7 @@
       "body": "Pinion",
       "origin_feature": 1,
       "name": "F1:bottom",
-      "point": [59.0, 13.967801286348337, -16.957096143134216],
+      "point": [59.0, 13.96780128634833, -16.957096143134216],
       "certificate": {
         "kind": "lineage"
       }

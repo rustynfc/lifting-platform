@@ -1,5 +1,5 @@
 {
-  "format": "solidcraft/75",
+  "format": "solidcraft/76",
   "name": "10_shaft_retainer",
   "units": "mm",
   "params": [],
@@ -9,6 +9,9 @@
       "name": "Slide",
       "suppressed": false,
       "body_names": [
+        "Shaft retainer"
+      ],
+      "requested_body_names": [
         "Shaft retainer"
       ],
       "param_names": [
@@ -65,7 +68,7 @@
       "edge_refs": [
         {
           "dir": [0.0, -1.0, 0.0],
-          "min": [-81.80000000000003, -10.0, -86.44999999999999],
+          "min": [-81.80000000000001, -10.0, -86.44999999999999],
           "max": [-79.00000000000001, 10.0, -10.399999999999991]
         }
       ],

@@ -61,10 +61,10 @@ BOSS_H = 10.0             # boss below the cup floor
 BOSS = 18.0
 SOCK_HOLE = 10.25         # snug fit of the column in the boss (printed holes come out a little small)
 SOCK_FLOOR = 1.5          # closed bottom of the column socket: the column bottoms out on it
-BUSH_OUT = 20.0
+BUSH_OUT = 18.4          # 1.1 mm play per side in the cup: only the columns guide, the cup floor is the stop
 BUSH_HOLE = 10.5          # sliding clearance 0.25 per side
 BUSH_L = 26.0             # bushings point down and dip into cups in the deck plate
-CUP_CLR = 0.3             # clearance of the bushing in the cup, per side
+CUP_IN = 20.6             # cup opening (fixed: printed bases have it; was 20.0 bushing + 2 x 0.3)
 CUP_WALL = 2.5
 CUP_FLOOR = 3.0
 CUP_CH = 1.5              # lead-in chamfer at the cup opening
@@ -106,16 +106,24 @@ COUPLING_SHAFT_DEPTH = 8.0    # D bore for the printed shaft (shaft sits 7.5 mm 
 COUPLING_MOTOR_DEPTH = 8.5    # double-D bore for the motor shaft
 
 # Carrier plate for the reader (slides in from front or back, dovetail rails underneath)
-CARR_W = 94.0             # width (passes between the column cups)
+CARR_W = 100.0            # width; passes the bushings of the lowered platform with 0.8 mm each side
 CARR_L = 150.0            # length = housing depth -> flush front and back, symmetric
 CARR_GRIP_R = 6.0         # finger notch centred on both short sides
-CARR_T = 3.0
+CARR_T = 2.5
 CARR_R = 8.0
 GROOVE_X = 40.0           # groove centre at X = ±40
 G_NECK, G_WIDE = 6.0, 11.0  # groove width at the surface / bottom (45° flanks, 2.5 high)
 G_DEPTH = 4.0             # groove depth (flank 2.5 + straight bottom 1.5)
 G_RIB_W, G_RIB_H = 14.0, 5.0   # reinforcing rib below each groove in the deck plate
-KEY_CLR = 0.2
+KEY_CLR = 0.3             # clearance of the carrier rails in the groove, per side
+# Detents: 4 spring tongues near the carrier ends with a 45° ridge underneath that catches the
+# 45° top edge chamfer of the base (CH_TOP) or of the platform (CH_PLAT) -> self-centring at both ends
+DET_X = 22.0              # tongue centre at X = ±DET_X
+DET_W, DET_LEN = 6.0, 20.0   # tongue width, free length (from the plate end inwards)
+DET_SLIT = 1.0            # width of the slits beside the tongue
+DET_T = 1.5               # tongue thickness (thinned from below)
+DET_Y = 73.5              # inner foot of the ridge (|Y|); base chamfer starts at 73.8, platform at 73.2
+DET_H = 0.6               # ridge height below the plate underside
 
 # PCB (perfboard) and ESP32-C3 SuperMini
 PCB_X0, PCB_X1 = 61.5, 116.5
@@ -144,7 +152,6 @@ H = RACK_L - ZP0 + COVER_T + 1.5           # base height grows with the stroke
 PCB_BOT = -H + 7.0                         # PCB 7 mm above the table
 USB_Z0, USB_Z1 = PCB_BOT + 0.5, PCB_BOT + 10.5
 COL_TOP = ZP0 + STROKE + PLAT_T - 0.5         # top: flush with the platform in the highest position
-CUP_IN = BUSH_OUT + 2 * CUP_CLR            # cup opening
 CUP_FLOOR_Z = ZP0 - BUSH_L                 # cup floor = hard stop (bushings rest on it)
 COL_BOT = CUP_FLOOR_Z - CUP_FLOOR - BOSS_H
 COUPLING_X1 = XM - BRACKET_T - 0.5
@@ -165,7 +172,10 @@ assert COUPLING_L - COUPLING_SHAFT_DEPTH - COUPLING_MOTOR_DEPTH >= 1.0, "no wall
 assert XM - MOTOR_SHAFT_OUT >= COUPLING_X1 - COUPLING_MOTOR_DEPTH + 0.5, "motor shaft bottoms out in the coupling"
 assert XM + MOTOR_L + 0.5 <= IX1, "motor does not fit into the base"
 assert COL_TOP >= ZP0 + STROKE, "columns too short for the stroke"
-assert COL_POS - CUP_IN / 2 - CUP_CH > CARR_W / 2 + 1.0, "carrier plate does not pass between the cups"
+assert COL_POS - BUSH_OUT / 2 - CARR_W / 2 >= 0.7, "carrier plate hits the bushings of the lowered platform"
+assert CUP_IN - BUSH_OUT >= 2.0, "bushing guided by the cup (only the columns should guide)"
+assert DET_X + DET_W / 2 + DET_SLIT < GROOVE_X - G_WIDE / 2, "detent tongue runs into the rail"
+assert CARR_L / 2 - DET_Y - 2 * DET_H > 0.0 and DET_Y < Y1 - CH_TOP, "detent ridge outside the plate / chamfer"
 assert GROOVE_X + G_WIDE / 2 < COL_POS - CUP_IN / 2 - 2.0, "groove cuts into the cups"
 assert GROOVE_X - G_WIDE / 2 > CARD_H / 2 + 2.0, "groove cuts into the card pocket"
 assert PLAT_T - G_DEPTH >= LEDGE_T + 1.0, "platform too thin for the grooves"
@@ -292,6 +302,8 @@ def base(s: Script):
                                   cross_hole(0.0, SHAFT_Z, 5.0),
                                   cross_hole(-MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7),
                                   cross_hole(MOTOR_HOLE_Y, MOTOR_HOLE_Z, 1.7)], XM - BRACKET_T, XM)
+    # open to the bottom: the motor goes in from below, its shaft slides up into the slot
+    s.box("Motor shaft slot", XM - BRACKET_T - 1.0, XM + 1.0, -5.0, 5.0, MOTOR_HOLE_Z - 9.0, SHAFT_Z, "cut")
     rib = poly([(XM - BRACKET_T + OVL, Z_DECK), (XM - BRACKET_T - 11.0, Z_DECK), (XM - BRACKET_T + OVL, MOTOR_HOLE_Z - 6.0)])
     s.extrude_y("Motor rib (outer)", [rib], 22.0, 25.0)
     s.extrude_y("Motor rib (inner)", [rib], 9.5, 12.5)
@@ -410,6 +422,17 @@ def carrier(s: Script):
             edges += [(x, y, zb), (x - hw, y, (zb - FLANK) / 2), (x + hw, y, (zb - FLANK) / 2),
                       (x - (hn + hw) / 2, y, -FLANK / 2), (x + (hn + hw) / 2, y, -FLANK / 2)]
     s.chamfer("Rail end chamfer", edges, 0.8, tangent_chain=False)
+    # detents: tongue between two slits from the plate end, thinned from below, 45° ridge at its tip
+    x0, x1, y0 = DET_X - DET_W / 2, DET_X + DET_W / 2, l - DET_LEN
+    s.box("Detent slit (inner)", x0 - DET_SLIT, x0, y0, l + 1.0, -1.0, CARR_T + 1.0, "cut")
+    s.box("Detent slit (outer)", x1, x1 + DET_SLIT, y0, l + 1.0, -1.0, CARR_T + 1.0, "cut")
+    s.box("Detent tongue", x0, x1, y0 + 1.0, l + 1.0, -1.0, CARR_T - DET_T, "cut")
+    y, h, zt = DET_Y, DET_H, CARR_T - DET_T
+    s.extrude_x("Detent ridge", [poly([(y, zt + OVL), (y + 2 * h, zt + OVL), (y + 2 * h, 0.0), (y + h, -h), (y, 0.0)])],
+                x0, x1)
+    s.mirror("Detent (left)", ["Detent slit (inner)", "Detent slit (outer)", "Detent tongue", "Detent ridge"], "YZ")
+    s.mirror("Detent (front)", ["Detent slit (inner)", "Detent slit (outer)", "Detent tongue", "Detent ridge",
+                                "Detent (left)"], "XZ")
     s.print_face((0.0, 0.0, CARR_T))
     start(s, "Carrier plate")
 
@@ -721,8 +744,17 @@ def check_assembly():
         os.unlink(f.name)
     ok = True
 
+    # the detent ridges of the carrier plate press 0.3 mm into the base chamfer on purpose (spring preload)
+    pre = Y1 - CH_TOP - DET_Y
+    detent = 4 * DET_W * (pre * DET_H - pre * pre / 4)
+
     def hits(r):
-        return [(i["a"], i["b"], round(i["volume_mm3"], 3)) for i in r.get("interferences", [])]
+        out = []
+        for i in r.get("interferences", []):
+            if {i["a"], i["b"]} == {"Base", "Carrier plate"} and abs(i["volume_mm3"] - detent) < 0.05:
+                continue
+            out.append((i["a"], i["b"], round(i["volume_mm3"], 3)))
+        return out
 
     h = hits(res[0])
     print(f"  platform at   0.0 mm: {res[0]['checked']} bodies, {len(h)} interference(s) {h or ''}")
@@ -733,6 +765,7 @@ def check_assembly():
     print("    parts resting on each other (by design): "
           + ", ".join(f"{a} / {b}" for a, b in sw.get("touching_at_start", [])))
     ok &= sw.get("stopped_by") is None
+    print(f"  carrier plate detents: {detent:.2f} mm³ preload against the base chamfer (intended, not counted)")
     for k in range(2):
         jl, it = res[3 + 3 * k], res[4 + 3 * k]
         lift = next(j["values"][0]["value"] for j in jl["joints"] if j["name"] == "Lift")
