@@ -29,7 +29,7 @@ pub const SPEED_MAX: u32 = 1000;
 pub const SPEED_HOMING: u32 = 600; // slower = more torque at the hard stop
 
 /// Motor direction: set to -1 if the platform moves down when it should move up.
-pub const DIR_UP: i8 = -1;
+pub const DIR_UP: i8 = 1;
 
 pub fn um_to_steps(um: i32) -> i32 {
     // steps = µm · 1000 · STEPS_PER_REV / NM_PER_REV, rounded
