@@ -1,4 +1,4 @@
-"""``python -m lifting_platform.gen`` - regenerates lifting_platform_pb2.py from proto/lifting_platform.proto.
+"""``uv run python -m lifting_platform.gen`` - regenerates lifting_platform_pb2.py from proto/lifting_platform.proto.
 
 Run this after every change to the .proto file (the firmware regenerates its types
 automatically on the next ``cargo build``).

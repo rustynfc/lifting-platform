@@ -205,20 +205,29 @@ and `add_protoc_arg` / `into_writer` (micropb-gen / micropb). A fresh project fr
 
 ## Python
 
+The host side is a [uv](https://docs.astral.sh/uv/) project (`winget install astral-sh.uv`,
+`brew install uv`, or see the uv docs). uv picks the Python version from `python/.python-version`
+(3.12) and installs it if needed, so the system Python does not matter. Run everything from
+`python/`:
+
 ```
 cd python
-pip install -e ".[gen]"            # pyserial, protobuf; grpcio-tools generates lifting_platform_pb2.py
-python -m lifting_platform.gen     # once, and after every change to proto/lifting_platform.proto
-lifting-platform info
-lifting-platform home
-lifting-platform move 12.5
-lifting-platform sweep 0 60 1
+uv sync                                    # creates .venv from uv.lock (pyserial, protobuf + dev group)
+uv run lifting-platform info
+uv run lifting-platform home
+uv run lifting-platform move 12.5
+uv run lifting-platform sweep 0 60 1
+uv run python -m lifting_platform.gen      # after every change to proto/lifting_platform.proto
 ```
 
-`lifting_platform_pb2.py` is also generated automatically on first import as long as the package
-lives inside the repository (or `LIFTING_PLATFORM_PROTO` points to the .proto file).
+`uv run` syncs the environment by itself, so `uv sync` is optional. The default `dev` dependency
+group contains `grpcio-tools` (generates `lifting_platform_pb2.py`) and `pytest`.
+`lifting_platform_pb2.py` is generated automatically on first import as long as the package lives
+inside the repository (or `LIFTING_PLATFORM_PROTO` points to the .proto file); `gen` is only
+needed to refresh it after the .proto changed. Add dependencies with `uv add <package>` and
+commit `uv.lock`.
 
-In your own scripts:
+In your own scripts (run them with `uv run my_script.py` from `python/`):
 
 ```python
 import lifting_platform
@@ -235,8 +244,9 @@ Public API: `connect`, `find_ports`, `Lift` (`info`, `status`, `home`, `ensure_h
 data types `Info`, `Status`, `Homed`, `MoveDone`, `Stopped`, enums `State`, `ErrorCode` (taken
 directly from the .proto), errors `LiftError`, `LiftTimeout`, `DeviceError`.
 
-A complete example is in `python/examples/read_range_sweep.py`. Framing tests (no device
-needed): `pytest python/tests`. Firmware and Python frames are byte-identical.
+A complete example is in `python/examples/read_range_sweep.py`
+(`uv run examples/read_range_sweep.py > range.csv`). Framing tests (no device needed):
+`uv run pytest`. Firmware and Python frames are byte-identical.
 
 ## Changing the stroke
 

@@ -2,7 +2,8 @@
 
 ``lifting_platform_pb2.py`` is generated from the shared .proto file - the same file the
 firmware builds its types from. If it is missing, it is generated automatically on first
-import (requires ``grpcio-tools``); alternatively run ``python -m lifting_platform.gen``.
+import (requires ``grpcio-tools``, part of the uv dev group); alternatively run
+``uv run python -m lifting_platform.gen``.
 """
 from __future__ import annotations
 
@@ -36,7 +37,7 @@ def generate(force: bool = False) -> Path:
         from grpc_tools import protoc  # type: ignore[import-not-found]
     except ImportError as exc:  # pragma: no cover - depends on the environment
         raise ImportError(
-            f"{_MODULE}.py is missing and grpcio-tools is not installed: pip install grpcio-tools"
+            f"{_MODULE}.py is missing and grpcio-tools is not installed: run `uv sync` in python/"
         ) from exc
     rc = protoc.main(["protoc", f"-I{src.parent}", f"--python_out={_PKG_DIR}", str(src)])
     if rc != 0:

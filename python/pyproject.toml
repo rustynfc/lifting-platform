@@ -14,10 +14,12 @@ dependencies = [
   "protobuf>=5.26",
 ]
 
-[project.optional-dependencies]
-# for generating lifting_platform_pb2.py from ../proto/lifting_platform.proto
-gen = ["grpcio-tools>=1.62"]
-test = ["pytest>=8"]
+[dependency-groups]
+# installed automatically by `uv sync` / `uv run` (default group)
+dev = [
+  "grpcio-tools>=1.62",  # generates lifting_platform_pb2.py from ../proto/lifting_platform.proto
+  "pytest>=8",
+]
 
 [project.scripts]
 lifting-platform = "lifting_platform.__main__:main"

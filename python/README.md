@@ -2,6 +2,12 @@
 
 Host-side Python package for the Lifting Platform. Description, installation and API: see `../README.md`.
 
+```
+uv sync
+uv run lifting-platform info
+uv run pytest
+```
+
 ```python
 import lifting_platform
 
